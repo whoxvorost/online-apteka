@@ -1,4 +1,4 @@
-# Діаграми системи
+# Діаграми системи «Волошка»
 
 ## 1. Діаграма прецедентів (Use Case)
 
@@ -10,7 +10,7 @@ flowchart LR
     admin(["👤 Адміністратор"])
     scheduler(["⏱ Планувальник"])
 
-    subgraph system["Інтернет-аптека"]
+    subgraph system["Інтернет-аптека «Волошка»"]
         uc1(["Переглядати каталог"])
         uc2(["Шукати та фільтрувати товари"])
         uc3(["Переглядати наявність в аптеках"])
@@ -62,10 +62,10 @@ Singleton — рожевий,
 Strategy — блакитний,
 Factory Method — коричневий,
 Builder — помаранчевий,
-Chain of Responsibility — жовтий,
+Chain of Responsibility — бірюзовий,
 State — фіолетовий,
 Observer — зелений,
-Template Method — салатовий,
+Template Method — жовтий,
 Adapter — сірий,
 Facade — червоний.
 
@@ -325,12 +325,12 @@ classDiagram
     style DeliveryStrategyFactory fill:#c9a27e
     style OrderBuilder fill:#ffc078
     style OrderDraft fill:#ffc078
-    style CheckoutHandler fill:#fff3a0
-    style CartNotEmpty fill:#fff3a0
-    style StockAvailable fill:#fff3a0
-    style PrescriptionValid fill:#fff3a0
-    style DeliveryAddressPresent fill:#fff3a0
-    style BonusLimit fill:#fff3a0
+    style CheckoutHandler fill:#99e9f2
+    style CartNotEmpty fill:#99e9f2
+    style StockAvailable fill:#99e9f2
+    style PrescriptionValid fill:#99e9f2
+    style DeliveryAddressPresent fill:#99e9f2
+    style BonusLimit fill:#99e9f2
     style OrderState fill:#d0bfff
     style NewState fill:#d0bfff
     style ConfirmedState fill:#d0bfff
@@ -339,9 +339,9 @@ classDiagram
     style CompletedState fill:#d0bfff
     style CancelledState fill:#d0bfff
     style BonusAccrualListener fill:#8ce99a
-    style NotificationSender fill:#d8f5a2
-    style InAppNotifier fill:#d8f5a2
-    style EmailNotifier fill:#d8f5a2
+    style NotificationSender fill:#fff3a0
+    style InAppNotifier fill:#fff3a0
+    style EmailNotifier fill:#fff3a0
     style PaymentGateway fill:#ced4da
     style FakeBankAdapter fill:#ced4da
     style FakeBankClient fill:#ced4da
@@ -396,3 +396,145 @@ stateDiagram-v2
     completed --> [*]
     cancelled --> [*]
 ```
+
+## 5. Архітектура
+
+```mermaid
+flowchart LR
+    subgraph browser["Браузер"]
+        react["React SPA<br/>сторінки клієнта, фармацевта, адміністратора"]
+    end
+    subgraph backend["Django"]
+        api["REST API<br/>views + serializers (DRF, JWT)"]
+        services["Сервіси та класи патернів<br/>CheckoutFacade, OrderBuilder, стратегії, стани"]
+        bus["EventBus"]
+        senders["InAppNotifier / EmailNotifier<br/>слухач бонусів"]
+        models["Моделі ORM"]
+        admin["Django admin"]
+        cmd["manage.py send_reminders"]
+    end
+    db[("PostgreSQL")]
+    bank["FakeBankClient"]
+    mail["Email (SMTP / консоль)"]
+
+    react -- "HTTP JSON + JWT" --> api
+    api --> services
+    services --> models
+    services --> bus
+    services -- "FakeBankAdapter" --> bank
+    bus --> senders
+    senders --> models
+    senders --> mail
+    cmd --> bus
+    admin --> models
+    models --> db
+```
+
+## 6. ER-діаграма бази даних
+
+```mermaid
+erDiagram
+    USER ||--o| CART : має
+    USER ||--o{ ORDER : оформлює
+    USER ||--o{ PRESCRIPTION : завантажує
+    USER ||--o{ BONUS_TRANSACTION : має
+    USER ||--o{ NOTIFICATION : отримує
+    USER ||--o{ STOCK_SUBSCRIPTION : підписується
+    USER ||--o{ REGULAR_MEDICATION : налаштовує
+    CATEGORY ||--o{ PRODUCT : містить
+    MANUFACTURER ||--o{ PRODUCT : випускає
+    PRODUCT ||--o{ STOCK : "залишки"
+    PHARMACY ||--o{ STOCK : зберігає
+    CATEGORY |o--o{ PROMOTION : "акція на категорію"
+    PRODUCT |o--o{ PROMOTION : "акція на товар"
+    CART ||--o{ CART_ITEM : містить
+    PRODUCT ||--o{ CART_ITEM : ""
+    ORDER ||--|{ ORDER_ITEM : містить
+    PRODUCT ||--o{ ORDER_ITEM : ""
+    PHARMACY ||--o{ ORDER : "видає / відправляє"
+    PRESCRIPTION |o--o{ ORDER : підтверджує
+    PRESCRIPTION }o--o{ PRODUCT : "препарати"
+    ORDER |o--o{ BONUS_TRANSACTION : ""
+    PRODUCT ||--o{ STOCK_SUBSCRIPTION : ""
+    PHARMACY |o--o{ STOCK_SUBSCRIPTION : ""
+    PRODUCT ||--o{ REGULAR_MEDICATION : ""
+
+    USER {
+        string username
+        string role
+        string customer_category
+        decimal bonus_balance
+        string city
+        string address
+    }
+    PRODUCT {
+        string name
+        decimal price
+        bool is_prescription
+        bool social_eligible
+        bool is_active
+    }
+    PHARMACY {
+        string name
+        string city
+        string address
+        string working_hours
+    }
+    STOCK {
+        int quantity
+    }
+    PROMOTION {
+        string title
+        int discount_percent
+        date starts_at
+        date ends_at
+        bool is_seasonal
+    }
+    ORDER {
+        string status
+        string delivery_type
+        string payment_method
+        bool is_paid
+        decimal subtotal
+        decimal discount
+        decimal delivery_cost
+        decimal bonus_used
+        decimal total
+    }
+    ORDER_ITEM {
+        int quantity
+        decimal unit_price
+    }
+    PRESCRIPTION {
+        string number
+        string doctor_name
+        date expires_at
+        string status
+    }
+    BONUS_TRANSACTION {
+        string kind
+        decimal amount
+    }
+    NOTIFICATION {
+        string kind
+        string title
+        bool is_read
+    }
+    REGULAR_MEDICATION {
+        int interval_days
+        date next_reminder_date
+        bool is_active
+    }
+    LOYALTY_SETTINGS {
+        decimal regular_bonus_percent
+        decimal social_bonus_percent
+        decimal premium_bonus_percent
+        decimal social_discount_percent
+        decimal premium_discount_percent
+        decimal delivery_price
+        decimal free_delivery_threshold
+        decimal max_bonus_payment_percent
+    }
+```
+
+`LOYALTY_SETTINGS` — окрема таблиця з одним записом (Singleton), не пов'язана зовнішніми ключами.
