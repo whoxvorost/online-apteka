@@ -3,8 +3,10 @@ from rest_framework import generics, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from apps.core.permissions import IsAdminRole
+
 from .filters import ProductFilter
-from .models import Category, Manufacturer, Pharmacy, Product
+from .models import Category, Manufacturer, Pharmacy, Product, Promotion
 from .pricing import active_promotions
 from .serializers import (
     CategorySerializer,
@@ -14,6 +16,7 @@ from .serializers import (
     ProductSerializer,
     PromotionSerializer,
 )
+from .services import announce_promotion
 
 
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
@@ -65,3 +68,14 @@ class ActivePromotionsView(generics.ListAPIView):
 
     def get_queryset(self):
         return active_promotions()
+
+
+class AdminPromotionViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsAdminRole]
+    serializer_class = PromotionSerializer
+    queryset = Promotion.objects.select_related('category', 'product')
+    pagination_class = None
+    http_method_names = ['get', 'post', 'delete']
+
+    def perform_create(self, serializer):
+        announce_promotion(serializer.save())

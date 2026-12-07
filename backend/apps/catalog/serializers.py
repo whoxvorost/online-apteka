@@ -33,6 +33,13 @@ class PromotionSerializer(serializers.ModelSerializer):
             'product', 'product_name', 'starts_at', 'ends_at', 'is_seasonal',
         )
 
+    def validate(self, attrs):
+        if attrs['ends_at'] < attrs['starts_at']:
+            raise serializers.ValidationError({'ends_at': 'Дата завершення раніше дати початку.'})
+        if not attrs.get('category') and not attrs.get('product'):
+            raise serializers.ValidationError({'category': 'Оберіть категорію або товар.'})
+        return attrs
+
 
 class ProductSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source='category.name', read_only=True)
