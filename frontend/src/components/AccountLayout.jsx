@@ -1,26 +1,27 @@
+import { Bell, ClipboardList, FileText, Gift, PackageSearch } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
+import { pillClass } from './Pills'
 
 const TABS = [
-  ['/account', 'Профіль і бонуси'],
-  ['/account/orders', 'Мої замовлення'],
-  ['/account/prescriptions', 'Мої рецепти'],
-  ['/account/reminders', 'Регулярні препарати'],
-  ['/account/subscriptions', 'Очікую наявність'],
+  ['/account', 'Профіль і бонуси', Gift],
+  ['/account/orders', 'Мої замовлення', ClipboardList],
+  ['/account/prescriptions', 'Мої рецепти', FileText],
+  ['/account/reminders', 'Регулярні препарати', Bell],
+  ['/account/subscriptions', 'Очікую наявність', PackageSearch],
 ]
 
 export default function AccountLayout() {
   return (
-    <div className="container">
-      <ul className="nav nav-pills mb-4">
-        {TABS.map(([to, label]) => (
-          <li className="nav-item" key={to}>
-            <NavLink className="nav-link" to={to} end>
-              {label}
-            </NavLink>
-          </li>
+    <>
+      <nav className="mb-6 flex flex-wrap gap-2">
+        {TABS.map(([to, label, Icon]) => (
+          <NavLink key={to} to={to} end className={({ isActive }) => pillClass(isActive)}>
+            <Icon className="size-4" />
+            {label}
+          </NavLink>
         ))}
-      </ul>
+      </nav>
       <Outlet />
-    </div>
+    </>
   )
 }

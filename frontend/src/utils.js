@@ -11,16 +11,16 @@ export const CATEGORY_LABELS = {
   premium: 'Преміум',
 }
 
-export const STATUS_COLORS = {
-  new: 'primary',
-  confirmed: 'info',
-  ready_for_pickup: 'warning',
-  shipped: 'warning',
-  completed: 'success',
-  cancelled: 'secondary',
-  pending: 'warning',
-  approved: 'success',
-  rejected: 'danger',
+export const STATUS_STYLES = {
+  new: 'bg-teal/15 text-teal-dark',
+  confirmed: 'bg-sky-100 text-sky-800',
+  ready_for_pickup: 'bg-amber/20 text-amber-800',
+  shipped: 'bg-amber/20 text-amber-800',
+  completed: 'bg-emerald-100 text-emerald-800',
+  cancelled: 'bg-muted text-muted-foreground',
+  pending: 'bg-amber/20 text-amber-800',
+  approved: 'bg-emerald-100 text-emerald-800',
+  rejected: 'bg-red-100 text-red-700',
 }
 
 export const ACTION_LABELS = {

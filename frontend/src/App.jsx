@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import AccountLayout from './components/AccountLayout'
+import Footer from './components/Footer'
 import Header from './components/Header'
 import ProtectedRoute from './components/ProtectedRoute'
 import CartPage from './pages/CartPage'
@@ -8,6 +9,7 @@ import CheckoutPage from './pages/CheckoutPage'
 import LoginPage from './pages/LoginPage'
 import NotificationsPage from './pages/NotificationsPage'
 import ProductPage from './pages/ProductPage'
+import NotFound from './pages/NotFound'
 import RegisterPage from './pages/RegisterPage'
 import OrdersPage from './pages/account/OrdersPage'
 import PrescriptionsPage from './pages/account/PrescriptionsPage'
@@ -25,9 +27,9 @@ const admin = (page) => <ProtectedRoute roles={['admin']}>{page}</ProtectedRoute
 
 export default function App() {
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <Header />
-      <main className="pb-5">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6">
         <Routes>
           <Route path="/" element={<CatalogPage />} />
           <Route path="/products/:id" element={<ProductPage />} />
@@ -47,9 +49,10 @@ export default function App() {
           <Route path="/staff/prescriptions" element={staff(<StaffPrescriptionsPage />)} />
           <Route path="/admin/promotions" element={admin(<AdminPromotionsPage />)} />
           <Route path="/admin/stats" element={admin(<AdminStatsPage />)} />
-          <Route path="*" element={<div className="container">Сторінку не знайдено</div>} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-    </>
+      <Footer />
+    </div>
   )
 }
