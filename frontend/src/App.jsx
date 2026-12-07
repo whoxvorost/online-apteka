@@ -14,8 +14,14 @@ import PrescriptionsPage from './pages/account/PrescriptionsPage'
 import ProfilePage from './pages/account/ProfilePage'
 import RemindersPage from './pages/account/RemindersPage'
 import SubscriptionsPage from './pages/account/SubscriptionsPage'
+import AdminPromotionsPage from './pages/admin/AdminPromotionsPage'
+import AdminStatsPage from './pages/admin/AdminStatsPage'
+import StaffOrdersPage from './pages/staff/StaffOrdersPage'
+import StaffPrescriptionsPage from './pages/staff/StaffPrescriptionsPage'
 
 const client = (page) => <ProtectedRoute roles={['client']}>{page}</ProtectedRoute>
+const staff = (page) => <ProtectedRoute roles={['pharmacist', 'admin']}>{page}</ProtectedRoute>
+const admin = (page) => <ProtectedRoute roles={['admin']}>{page}</ProtectedRoute>
 
 export default function App() {
   return (
@@ -29,7 +35,7 @@ export default function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/cart" element={client(<CartPage />)} />
           <Route path="/checkout" element={client(<CheckoutPage />)} />
-          <Route path="/notifications" element={<ProtectedRoute>{<NotificationsPage />}</ProtectedRoute>} />
+          <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
           <Route path="/account" element={client(<AccountLayout />)}>
             <Route index element={<ProfilePage />} />
             <Route path="orders" element={<OrdersPage />} />
@@ -37,6 +43,10 @@ export default function App() {
             <Route path="reminders" element={<RemindersPage />} />
             <Route path="subscriptions" element={<SubscriptionsPage />} />
           </Route>
+          <Route path="/staff/orders" element={staff(<StaffOrdersPage />)} />
+          <Route path="/staff/prescriptions" element={staff(<StaffPrescriptionsPage />)} />
+          <Route path="/admin/promotions" element={admin(<AdminPromotionsPage />)} />
+          <Route path="/admin/stats" element={admin(<AdminStatsPage />)} />
           <Route path="*" element={<div className="container">Сторінку не знайдено</div>} />
         </Routes>
       </main>
