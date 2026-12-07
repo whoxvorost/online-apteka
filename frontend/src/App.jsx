@@ -16,6 +16,8 @@ import PrescriptionsPage from './pages/account/PrescriptionsPage'
 import ProfilePage from './pages/account/ProfilePage'
 import RemindersPage from './pages/account/RemindersPage'
 import SubscriptionsPage from './pages/account/SubscriptionsPage'
+import AdminLoyaltyPage from './pages/admin/AdminLoyaltyPage'
+import AdminProductsPage from './pages/admin/AdminProductsPage'
 import AdminPromotionsPage from './pages/admin/AdminPromotionsPage'
 import AdminStatsPage from './pages/admin/AdminStatsPage'
 import StaffOrdersPage from './pages/staff/StaffOrdersPage'
@@ -47,6 +49,8 @@ export default function App() {
           </Route>
           <Route path="/staff/orders" element={staff(<StaffOrdersPage />)} />
           <Route path="/staff/prescriptions" element={staff(<StaffPrescriptionsPage />)} />
+          <Route path="/admin/products" element={admin(<AdminProductsPage />)} />
+          <Route path="/admin/loyalty" element={admin(<AdminLoyaltyPage />)} />
           <Route path="/admin/promotions" element={admin(<AdminPromotionsPage />)} />
           <Route path="/admin/stats" element={admin(<AdminStatsPage />)} />
           <Route path="*" element={<NotFound />} />

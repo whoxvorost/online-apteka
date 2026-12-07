@@ -37,7 +37,9 @@ const LINKS = {
     ['/', 'Каталог'],
     ['/staff/orders', 'Замовлення'],
     ['/staff/prescriptions', 'Перевірка рецептів'],
+    ['/admin/products', 'Товари'],
     ['/admin/promotions', 'Акції'],
+    ['/admin/loyalty', 'Лояльність'],
     ['/admin/stats', 'Статистика'],
   ],
 }
