@@ -1,37 +1,102 @@
-body {
-  background: #f5f7f6;
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --color-ice: #d9e7e8;
+    --color-teal: #528a9a;
+    --color-teal-dark: #3d6f7d;
+    --color-coal: #25252b;
+    --color-amber: #d99a3e;
+    --font-heading: var(--font-sans);
+    --font-sans: 'Geist Variable', sans-serif;
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-.product-image {
-  height: 160px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #e9f5ee;
-  font-size: 3rem;
-  border-radius: 0.375rem 0.375rem 0 0;
+:root {
+    --background: #f3f7f7;
+    --foreground: #25252b;
+    --card: #ffffff;
+    --card-foreground: #25252b;
+    --popover: #ffffff;
+    --popover-foreground: #25252b;
+    --primary: #528a9a;
+    --primary-foreground: #ffffff;
+    --secondary: #d9e7e8;
+    --secondary-foreground: #25252b;
+    --muted: #e9f1f2;
+    --muted-foreground: #5f6b70;
+    --accent: #d9e7e8;
+    --accent-foreground: #2f5f6c;
+    --destructive: #c4553f;
+    --border: #d3e0e2;
+    --input: #c7d8da;
+    --ring: #528a9a;
+    --chart-1: #528a9a;
+    --chart-2: #84b3bf;
+    --chart-3: #3d6f7d;
+    --chart-4: #25252b;
+    --chart-5: #b5d0d5;
+    --radius: 0.75rem;
 }
 
-.product-image img {
-  max-height: 100%;
-  max-width: 100%;
-  object-fit: contain;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
-.product-card {
-  transition: box-shadow 0.15s;
+.animate-marquee {
+  animation: marquee 40s linear infinite;
 }
 
-.product-card:hover {
-  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
-}
-
-.old-price {
-  text-decoration: line-through;
-  color: #6c757d;
-  font-size: 0.875rem;
-}
-
-.notification-dot {
-  font-size: 0.65rem;
+.bg-grid {
+  background-image: linear-gradient(to right, rgb(217 231 232 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(217 231 232 / 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
