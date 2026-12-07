@@ -13,14 +13,14 @@ class User(AbstractUser):
         SOCIAL = 'social', 'Соціальний'
         PREMIUM = 'premium', 'Преміум'
 
-    role = models.CharField(max_length=20, choices=Role.choices, default=Role.CLIENT)
+    role = models.CharField('Роль', max_length=20, choices=Role.choices, default=Role.CLIENT)
     customer_category = models.CharField(
-        max_length=20, choices=CustomerCategory.choices, default=CustomerCategory.REGULAR
+        'Категорія клієнта', max_length=20, choices=CustomerCategory.choices, default=CustomerCategory.REGULAR
     )
-    phone = models.CharField(max_length=20, blank=True)
-    city = models.CharField(max_length=100, blank=True)
-    address = models.CharField(max_length=255, blank=True)
-    bonus_balance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    phone = models.CharField('Телефон', max_length=20, blank=True)
+    city = models.CharField('Місто', max_length=100, blank=True)
+    address = models.CharField('Адреса', max_length=255, blank=True)
+    bonus_balance = models.DecimalField('Бонусний баланс', max_digits=10, decimal_places=2, default=0)
 
     @property
     def is_client(self):
