@@ -8,7 +8,7 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import api, { errorMessage } from '../api/client'
-import { InfoHint } from '../components/Hint'
+import Hint, { InfoHint } from '../components/Hint'
 import { categoryMeta } from '../components/ProductArt'
 import { PriceTag, ProductBadges, ProductImage, StockLabel, useAddToCart } from '../components/ProductCard'
 import { useAuth } from '../context/AuthContext'
@@ -37,14 +37,16 @@ export default function ProductPage() {
   const canBuy = !user || user.role === 'client'
   const { color } = categoryMeta(product.category_name)
 
-  const subscribe = async () => {
+  const subscribe = async (pharmacy) => {
     if (!user) {
       navigate('/login', { state: { from: { pathname: `/products/${id}` } } })
       return
     }
     try {
-      await api.post('/stock-subscriptions/', { product: product.id })
-      toast.success("Ми повідомимо, щойно товар з'явиться в наявності")
+      await api.post('/stock-subscriptions/', { product: product.id, pharmacy: pharmacy?.id ?? null })
+      toast.success(
+        pharmacy ? `Повідомимо, щойно товар надійде: ${pharmacy.name}, ${pharmacy.city}` : "Ми повідомимо, щойно товар з'явиться в наявності",
+      )
     } catch (err) {
       toast.error(errorMessage(err))
     }
@@ -100,7 +102,7 @@ export default function ProductPage() {
               </div>
             )}
             {canBuy && !inStock && (
-              <Button size="lg" variant="outline" className="w-full border-2 border-teal text-teal-dark" onClick={subscribe}>
+              <Button size="lg" variant="outline" className="w-full border-2 border-teal text-teal-dark" onClick={() => subscribe()}>
                 <BellRing /> Повідомити про наявність
               </Button>
             )}
@@ -137,7 +139,7 @@ export default function ProductPage() {
           {product.availability.map(({ pharmacy, quantity: count }) => (
             <div
               key={pharmacy.id}
-              className={cn('rounded-2xl border bg-card p-4 transition-shadow hover:shadow-md', count > 0 ? 'border-border' : 'border-dashed opacity-70')}
+              className={cn('rounded-2xl border bg-card p-4 transition-shadow hover:shadow-md', count > 0 ? 'border-border' : 'border-dashed bg-muted/30')}
             >
               <div className="mb-2 flex items-center justify-between">
                 <span className="font-semibold">{pharmacy.name}</span>
@@ -156,6 +158,13 @@ export default function ProductPage() {
               <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <Clock className="size-3.5" /> {pharmacy.working_hours}
               </div>
+              {count === 0 && canBuy && (
+                <Hint text="Сповістимо, коли товар надійде саме в цю аптеку">
+                  <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => subscribe(pharmacy)}>
+                    <BellRing /> Повідомити про надходження
+                  </Button>
+                </Hint>
+              )}
             </div>
           ))}
         </div>

@@ -212,7 +212,7 @@ export default function Header() {
         <div className="px-4 pb-2 md:hidden">
           <HeaderSearch key={params.get('search') || ''} className="max-w-none" />
         </div>
-        <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 pb-2">
+        <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
           {LINKS[user?.role || 'guest'].map(([to, label]) => (
             <NavLink
               key={to}
