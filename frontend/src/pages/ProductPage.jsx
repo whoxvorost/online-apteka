@@ -1,9 +1,17 @@
+import { ArrowLeft, BellRing, Building2, Clock, FileText, MapPin, Minus, Plus, ShoppingBag } from 'lucide-react'
+import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
 import api, { errorMessage } from '../api/client'
-import { PriceTag, ProductImage } from '../components/ProductCard'
+import { InfoHint } from '../components/Hint'
+import { categoryMeta } from '../components/ProductArt'
+import { PriceTag, ProductBadges, ProductImage, StockLabel, useAddToCart } from '../components/ProductCard'
 import { useAuth } from '../context/AuthContext'
-import { useShop } from '../context/ShopContext'
 
 export default function ProductPage() {
   const { id } = useParams()
@@ -11,9 +19,8 @@ export default function ProductPage() {
   const [cities, setCities] = useState([])
   const [city, setCity] = useState('')
   const [quantity, setQuantity] = useState(1)
-  const [message, setMessage] = useState(null)
   const { user } = useAuth()
-  const { setCartCount } = useShop()
+  const addToCart = useAddToCart()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -24,119 +31,135 @@ export default function ProductPage() {
     api.get(`/products/${id}/`, { params: city ? { city } : {} }).then(({ data }) => setProduct(data))
   }, [id, city])
 
-  if (!product) return null
+  if (!product) return <Skeleton className="h-[480px] rounded-3xl" />
 
   const inStock = product.availability.some((a) => a.quantity > 0)
-  const isClient = user?.role === 'client'
+  const canBuy = !user || user.role === 'client'
+  const { color } = categoryMeta(product.category_name)
 
-  const requireClient = () => {
-    if (!user) navigate('/login', { state: { from: { pathname: `/products/${id}` } } })
-    return isClient
-  }
-
-  const addToCart = async () => {
-    if (!requireClient()) return
+  const subscribe = async () => {
+    if (!user) {
+      navigate('/login', { state: { from: { pathname: `/products/${id}` } } })
+      return
+    }
     try {
-      const { data } = await api.post('/cart/items/', { product_id: product.id, quantity })
-      setCartCount(data.count)
-      setMessage({ type: 'success', text: 'Додано в кошик' })
+      await api.post('/stock-subscriptions/', { product: product.id })
+      toast.success("Ми повідомимо, щойно товар з'явиться в наявності")
     } catch (err) {
-      setMessage({ type: 'danger', text: errorMessage(err) })
+      toast.error(errorMessage(err))
     }
   }
 
-  const subscribe = async () => {
-    if (!requireClient()) return
-    await api.post('/stock-subscriptions/', { product: product.id })
-    setMessage({ type: 'info', text: "Ми повідомимо, щойно товар з'явиться в наявності" })
-  }
-
   return (
-    <div className="container">
-      <Link to="/" className="d-inline-block mb-3">
-        ← До каталогу
+    <>
+      <Link to="/" className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-teal-dark">
+        <ArrowLeft className="size-4" /> До каталогу
       </Link>
-      <div className="row g-4">
-        <div className="col-md-4">
-          <div className="card">
-            <ProductImage product={product} />
+
+      <div className="grid gap-8 lg:grid-cols-2">
+        <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="overflow-hidden rounded-3xl border border-border shadow-sm">
+          <ProductImage product={product} className="aspect-square p-10" />
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="flex flex-col gap-4">
+          <span className="w-fit rounded-full px-3 py-1 text-xs font-semibold" style={{ background: `${color}1f`, color }}>
+            {product.category_name}
+          </span>
+          <h1 className="text-3xl font-extrabold tracking-tight text-coal">{product.name}</h1>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Building2 className="size-4" /> {product.manufacturer_name}
           </div>
-        </div>
-        <div className="col-md-8">
-          <div className="text-muted">{product.category_name}</div>
-          <h2>{product.name}</h2>
-          <div className="mb-2">Виробник: {product.manufacturer_name}</div>
-          <div className="mb-3">
-            {product.is_prescription && <span className="badge bg-warning text-dark me-1">Відпускається за рецептом</span>}
-            {product.social_eligible && <span className="badge bg-info text-dark">Діє соціальна знижка</span>}
-          </div>
-          <PriceTag product={product} />
-          <p className="mt-3">{product.description}</p>
-          {message && <div className={`alert alert-${message.type} py-2`}>{message.text}</div>}
-          {(!user || isClient) && (
-            <div className="d-flex gap-2 align-items-center">
-              {product.total_stock > 0 && (
-                <>
-                  <input
-                    type="number"
-                    min="1"
-                    max="99"
-                    className="form-control"
-                    style={{ width: 90 }}
-                    value={quantity}
-                    onChange={(e) => setQuantity(Number(e.target.value))}
-                  />
-                  <button className="btn btn-success" onClick={addToCart}>
-                    У кошик
-                  </button>
-                </>
-              )}
-              {!inStock && (
-                <button className="btn btn-outline-success" onClick={subscribe}>
-                  Повідомити про наявність
-                </button>
+          <ProductBadges product={product} />
+          <p className="text-muted-foreground">{product.description}</p>
+
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <div className="mb-4 flex items-end justify-between">
+              <div>
+                <PriceTag product={product} large />
+                <StockLabel quantity={product.total_stock} />
+              </div>
+              {product.promo_percent > 0 && (
+                <span className="rounded-full bg-[#c4553f]/10 px-3 py-1 text-sm font-bold text-[#c4553f]">Акція −{product.promo_percent}%</span>
               )}
             </div>
-          )}
-          {product.is_prescription && (
-            <p className="small text-muted mt-2">Для оформлення потрібен рецепт, підтверджений фармацевтом.</p>
-          )}
-        </div>
+
+            {canBuy && product.total_stock > 0 && (
+              <div className="flex gap-3">
+                <div className="flex items-center rounded-xl border border-border">
+                  <Button variant="ghost" size="icon" onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Менше">
+                    <Minus />
+                  </Button>
+                  <span className="w-8 text-center font-semibold">{quantity}</span>
+                  <Button variant="ghost" size="icon" onClick={() => setQuantity(Math.min(99, quantity + 1))} aria-label="Більше">
+                    <Plus />
+                  </Button>
+                </div>
+                <Button size="lg" className="flex-1 shadow-lg shadow-teal/25" onClick={() => addToCart(product, quantity)}>
+                  <ShoppingBag /> Додати в кошик
+                </Button>
+              </div>
+            )}
+            {canBuy && !inStock && (
+              <Button size="lg" variant="outline" className="w-full border-2 border-teal text-teal-dark" onClick={subscribe}>
+                <BellRing /> Повідомити про наявність
+              </Button>
+            )}
+            {product.is_prescription && (
+              <div className="mt-4 flex gap-3 rounded-xl bg-amber/10 p-3 text-sm text-amber-900">
+                <FileText className="mt-0.5 size-4 shrink-0" />
+                <span>
+                  Для оформлення потрібен рецепт, підтверджений фармацевтом.{' '}
+                  {user?.role === 'client' && (
+                    <Link to="/account/prescriptions" className="font-semibold underline">
+                      Завантажити рецепт
+                    </Link>
+                  )}
+                </span>
+              </div>
+            )}
+          </div>
+        </motion.div>
       </div>
 
-      <div className="card mt-4">
-        <div className="card-header d-flex justify-content-between align-items-center">
-          <strong>Наявність в аптеках</strong>
-          <select className="form-select form-select-sm w-auto" value={city} onChange={(e) => setCity(e.target.value)}>
-            <option value="">Усі міста</option>
+      <section className="mt-10">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            Наявність в аптеках <InfoHint text="Оберіть аптеку з наявністю під час оформлення — звідти буде самовивіз або доставка" />
+          </h2>
+          <NativeSelect value={city} onChange={(e) => setCity(e.target.value)}>
+            <NativeSelectOption value="">Усі міста</NativeSelectOption>
             {cities.map((c) => (
-              <option key={c}>{c}</option>
+              <NativeSelectOption key={c}>{c}</NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </div>
-        <table className="table mb-0">
-          <thead>
-            <tr>
-              <th>Аптека</th>
-              <th>Адреса</th>
-              <th>Години роботи</th>
-              <th>Кількість</th>
-            </tr>
-          </thead>
-          <tbody>
-            {product.availability.map(({ pharmacy, quantity }) => (
-              <tr key={pharmacy.id}>
-                <td>{pharmacy.name}</td>
-                <td>
-                  {pharmacy.city}, {pharmacy.address}
-                </td>
-                <td>{pharmacy.working_hours}</td>
-                <td>{quantity > 0 ? <span className="text-success">{quantity} шт.</span> : <span className="text-secondary">немає</span>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {product.availability.map(({ pharmacy, quantity: count }) => (
+            <div
+              key={pharmacy.id}
+              className={cn('rounded-2xl border bg-card p-4 transition-shadow hover:shadow-md', count > 0 ? 'border-border' : 'border-dashed opacity-70')}
+            >
+              <div className="mb-2 flex items-center justify-between">
+                <span className="font-semibold">{pharmacy.name}</span>
+                <span
+                  className={cn(
+                    'rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                    count > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-muted text-muted-foreground',
+                  )}
+                >
+                  {count > 0 ? `${count} шт.` : 'немає'}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                <MapPin className="size-3.5" /> {pharmacy.city}, {pharmacy.address}
+              </div>
+              <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                <Clock className="size-3.5" /> {pharmacy.working_hours}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
   )
 }
