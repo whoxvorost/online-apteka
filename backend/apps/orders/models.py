@@ -52,6 +52,7 @@ class Order(models.Model):
     status = models.CharField('Статус', max_length=20, choices=Status.choices, default=Status.NEW)
     payment_method = models.CharField('Оплата', max_length=20, choices=PaymentMethod.choices)
     is_paid = models.BooleanField('Оплачено', default=False)
+    payment_reference = models.CharField('Номер транзакції', max_length=64, blank=True)
     subtotal = models.DecimalField('Сума товарів', max_digits=10, decimal_places=2, default=0)
     discount = models.DecimalField('Знижка', max_digits=10, decimal_places=2, default=0)
     delivery_cost = models.DecimalField('Доставка', max_digits=10, decimal_places=2, default=0)
@@ -70,6 +71,12 @@ class Order(models.Model):
 
     def __str__(self):
         return f'Замовлення #{self.pk}'
+
+    @property
+    def state(self):
+        from .states import state_for
+
+        return state_for(self)
 
 
 class OrderItem(models.Model):
