@@ -1,18 +1,25 @@
+import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 
+const PETAL = 'M18.6 16 L15.4 5.6 L17 3.2 L18.5 5 L20 2.4 L21.5 5 L23 3.2 L24.6 5.6 L21.4 16 Z'
+const CROSS = 'M18.8 16.5 H21.2 V18.8 H23.5 V21.2 H21.2 V23.5 H18.8 V21.2 H16.5 V18.8 H18.8 Z'
+
 export function LogoMark({ className }) {
+  const id = `petal${useId().replace(/\W/g, '')}`
   return (
     <svg viewBox="0 0 40 40" className={cn('size-9', className)} aria-hidden="true">
       <defs>
-        <linearGradient id="logo-drop" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#6fa5b3" />
-          <stop offset="1" stopColor="#3d6f7d" />
+        <linearGradient id={id} x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#3d6f7d" />
+          <stop offset="1" stopColor="#6fa5b3" />
         </linearGradient>
       </defs>
-      <path d="M20 2C20 2 6 17.5 6 26a14 14 0 0 0 28 0C34 17.5 20 2 20 2Z" fill="url(#logo-drop)" />
-      <path d="M17.6 18h4.8v5.6H28v4.8h-5.6V34h-4.8v-5.6H12v-4.8h5.6Z" fill="#fff" />
-      <path d="M13 21.5c1-3 3-6.2 4.5-8.3" stroke="#d9e7e8" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity="0.8" />
+      {Array.from({ length: 8 }, (_, i) => (
+        <path key={i} d={PETAL} transform={`rotate(${i * 45} 20 20)`} fill={i % 2 ? '#8fc1cd' : `url(#${id})`} />
+      ))}
+      <circle cx="20" cy="20" r="6.2" fill="#25252b" stroke="#fff" strokeWidth="1" />
+      <path d={CROSS} fill="#fff" />
     </svg>
   )
 }
