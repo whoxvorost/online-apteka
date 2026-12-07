@@ -1,6 +1,9 @@
+import { BellRing, PackageSearch } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Button } from '@/components/ui/button'
 import api from '../../api/client'
+import EmptyState from '../../components/EmptyState'
 import { formatDate } from '../../utils'
 
 export default function SubscriptionsPage() {
@@ -15,35 +18,35 @@ export default function SubscriptionsPage() {
   const remove = (item) => api.delete(`/stock-subscriptions/${item.id}/`).then(load)
 
   if (items.length === 0) {
-    return <p className="text-muted">Ви не очікуєте жодного товару. Підписатися можна на сторінці товару, якого немає в наявності.</p>
+    return (
+      <EmptyState
+        icon={PackageSearch}
+        title="Ви нічого не очікуєте"
+        description="На сторінці товару, якого немає в наявності, натисніть «Повідомити про наявність»."
+      />
+    )
   }
 
   return (
-    <table className="table bg-white">
-      <thead>
-        <tr>
-          <th>Товар</th>
-          <th>Аптека</th>
-          <th>Підписка від</th>
-          <th />
-        </tr>
-      </thead>
-      <tbody>
-        {items.map((item) => (
-          <tr key={item.id}>
-            <td>
-              <Link to={`/products/${item.product}`}>{item.product_name}</Link>
-            </td>
-            <td>{item.pharmacy_name || 'будь-яка'}</td>
-            <td>{formatDate(item.created_at)}</td>
-            <td className="text-end">
-              <button className="btn btn-sm btn-outline-danger" onClick={() => remove(item)}>
-                Відписатися
-              </button>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="grid gap-3 md:grid-cols-2">
+      {items.map((item) => (
+        <div key={item.id} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <span className="flex size-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+            <BellRing className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <Link to={`/products/${item.product}`} className="font-semibold hover:text-teal-dark">
+              {item.product_name}
+            </Link>
+            <div className="text-sm text-muted-foreground">
+              {item.pharmacy_name || 'Будь-яка аптека'} · з {formatDate(item.created_at)}
+            </div>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => remove(item)}>
+            Відписатися
+          </Button>
+        </div>
+      ))}
+    </div>
   )
 }

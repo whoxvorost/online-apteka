@@ -1,5 +1,12 @@
+import { Camera, FilePlus2, FileText, MessageSquare, Search, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import api, { errorMessage } from '../../api/client'
+import EmptyState from '../../components/EmptyState'
 import StatusBadge from '../../components/StatusBadge'
 import { formatDate } from '../../utils'
 
@@ -9,7 +16,7 @@ export default function PrescriptionsPage() {
   const [prescriptions, setPrescriptions] = useState([])
   const [products, setProducts] = useState([])
   const [form, setForm] = useState(EMPTY)
-  const [error, setError] = useState('')
+  const [query, setQuery] = useState('')
 
   const load = () => api.get('/prescriptions/').then(({ data }) => setPrescriptions(data))
 
@@ -18,9 +25,15 @@ export default function PrescriptionsPage() {
     api.get('/products/', { params: { is_prescription: true, page_size: 100 } }).then(({ data }) => setProducts(data.results))
   }, [])
 
+  const toggleProduct = (id) =>
+    setForm({ ...form, products: form.products.includes(id) ? form.products.filter((p) => p !== id) : [...form.products, id] })
+
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError('')
+    if (form.products.length === 0) {
+      toast.error('Позначте хоча б один препарат')
+      return
+    }
     const data = new FormData()
     Object.entries(form).forEach(([key, value]) => {
       if (key === 'products') value.forEach((id) => data.append('products', id))
@@ -30,78 +43,103 @@ export default function PrescriptionsPage() {
       await api.post('/prescriptions/', data)
       setForm(EMPTY)
       e.target.reset()
+      toast.success('Рецепт надіслано на перевірку. Ми повідомимо про результат')
       load()
     } catch (err) {
-      setError(errorMessage(err))
+      toast.error(errorMessage(err))
     }
   }
 
+  const field = (name) => ({ id: name, value: form[name], required: true, onChange: (e) => setForm({ ...form, [name]: e.target.value }) })
+  const visible = products.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()))
+
   return (
-    <div className="row g-4">
-      <div className="col-lg-7">
-        {prescriptions.length === 0 && <p className="text-muted">Рецептів ще немає.</p>}
+    <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
+      <div className="space-y-3">
+        {prescriptions.length === 0 && (
+          <EmptyState icon={FileText} title="Рецептів ще немає" description="Додайте рецепт праворуч — після перевірки фармацевтом його можна використати при оформленні." />
+        )}
         {prescriptions.map((p) => (
-          <div className="card mb-3" key={p.id}>
-            <div className="card-body">
-              <div className="d-flex justify-content-between">
-                <h6>
-                  Рецепт №{p.number} <span className="text-muted fw-normal">від {p.doctor_name}</span>
-                </h6>
-                <StatusBadge status={p.status} label={p.status_display} />
+          <div key={p.id} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <div className="mb-2 flex items-start justify-between gap-3">
+              <div>
+                <div className="font-semibold">Рецепт №{p.number}</div>
+                <div className="text-sm text-muted-foreground">Лікар: {p.doctor_name}</div>
               </div>
-              <div className="small text-muted mb-2">
-                Виданий {formatDate(p.issued_at)}, дійсний до {formatDate(p.expires_at)}
-                {p.status === 'approved' && !p.is_valid && <span className="text-danger ms-2">прострочений</span>}
-              </div>
-              <div>{p.product_names.join(', ')}</div>
-              {p.review_comment && <div className="small mt-1">Коментар фармацевта: {p.review_comment}</div>}
-              {p.image && (
-                <a href={p.image} target="_blank" rel="noreferrer" className="small">
-                  Фото рецепта
-                </a>
-              )}
+              <StatusBadge status={p.status} label={p.status_display} />
             </div>
+            <div className="mb-3 text-xs text-muted-foreground">
+              Виданий {formatDate(p.issued_at)} · дійсний до {formatDate(p.expires_at)}
+              {p.status === 'approved' && !p.is_valid && <span className="ml-2 font-semibold text-[#c4553f]">прострочений</span>}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {p.product_names.map((name) => (
+                <span key={name} className="rounded-md bg-ice px-2 py-0.5 text-xs font-medium text-teal-dark">
+                  {name}
+                </span>
+              ))}
+            </div>
+            {p.review_comment && <div className="mt-3 flex gap-2 rounded-xl bg-muted p-3 text-sm"><MessageSquare className="mt-0.5 size-4 shrink-0 text-muted-foreground" /> {p.review_comment}</div>}
+            {p.image && (
+              <a href={p.image} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-teal-dark hover:underline">
+                <Camera className="size-4" /> Фото рецепта
+              </a>
+            )}
           </div>
         ))}
       </div>
 
-      <div className="col-lg-5">
-        <form className="card card-body" onSubmit={handleSubmit}>
-          <h5>Додати рецепт</h5>
-          <p className="small text-muted">Після перевірки фармацевтом рецепт можна використати для замовлення рецептурних препаратів.</p>
-          {error && <div className="alert alert-danger">{error}</div>}
-          <input className="form-control mb-2" placeholder="Номер рецепта" required value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} />
-          <input className="form-control mb-2" placeholder="Лікар" required value={form.doctor_name} onChange={(e) => setForm({ ...form, doctor_name: e.target.value })} />
-          <div className="row g-2 mb-2">
-            <div className="col">
-              <label className="form-label small mb-1">Дата видачі</label>
-              <input type="date" className="form-control" required value={form.issued_at} onChange={(e) => setForm({ ...form, issued_at: e.target.value })} />
-            </div>
-            <div className="col">
-              <label className="form-label small mb-1">Дійсний до</label>
-              <input type="date" className="form-control" required value={form.expires_at} onChange={(e) => setForm({ ...form, expires_at: e.target.value })} />
-            </div>
+      <form className="h-fit space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm" onSubmit={handleSubmit}>
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-ice text-teal-dark">
+            <FilePlus2 className="size-5" />
+          </span>
+          <div>
+            <h2 className="font-semibold">Додати рецепт</h2>
+            <p className="text-xs text-muted-foreground">Фармацевт перевірить його найближчим часом</p>
           </div>
-          <label className="form-label small mb-1">Препарати (Ctrl для кількох)</label>
-          <select
-            multiple
-            required
-            className="form-select mb-2"
-            style={{ height: 160 }}
-            value={form.products}
-            onChange={(e) => setForm({ ...form, products: [...e.target.selectedOptions].map((o) => o.value) })}
-          >
-            {products.map((product) => (
-              <option key={product.id} value={product.id}>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="number">Номер</Label>
+            <Input {...field('number')} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="doctor_name">Лікар</Label>
+            <Input {...field('doctor_name')} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="issued_at">Дата видачі</Label>
+            <Input type="date" {...field('issued_at')} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="expires_at">Дійсний до</Label>
+            <Input type="date" {...field('expires_at')} />
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <Label>Препарати ({form.products.length} обрано)</Label>
+          <div className="relative">
+            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input className="pl-9" placeholder="Знайти препарат" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </div>
+          <div className="max-h-44 space-y-1 overflow-y-auto rounded-xl border border-border p-2">
+            {visible.map((product) => (
+              <label key={product.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-muted">
+                <Checkbox checked={form.products.includes(String(product.id))} onCheckedChange={() => toggleProduct(String(product.id))} />
                 {product.name}
-              </option>
+              </label>
             ))}
-          </select>
-          <label className="form-label small mb-1">Фото рецепта</label>
-          <input type="file" accept="image/*" className="form-control mb-3" onChange={(e) => setForm({ ...form, image: e.target.files[0] })} />
-          <button className="btn btn-success">Надіслати на перевірку</button>
-        </form>
-      </div>
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="image">Фото рецепта</Label>
+          <Input id="image" type="file" accept="image/*" className="h-auto py-2" onChange={(e) => setForm({ ...form, image: e.target.files[0] })} />
+        </div>
+        <Button className="w-full">
+          <Send /> Надіслати на перевірку
+        </Button>
+      </form>
     </div>
   )
 }

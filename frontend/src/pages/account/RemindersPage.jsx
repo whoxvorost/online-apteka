@@ -1,12 +1,21 @@
+import { AlarmClock, CalendarClock, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { Switch } from '@/components/ui/switch'
+import { cn } from '@/lib/utils'
 import api, { errorMessage } from '../../api/client'
+import EmptyState from '../../components/EmptyState'
+import Hint from '../../components/Hint'
 import { formatDate } from '../../utils'
 
 export default function RemindersPage() {
   const [items, setItems] = useState([])
   const [products, setProducts] = useState([])
   const [form, setForm] = useState({ product: '', interval_days: 30 })
-  const [error, setError] = useState('')
 
   const load = () => api.get('/regular-medications/').then(({ data }) => setItems(data))
 
@@ -17,13 +26,13 @@ export default function RemindersPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError('')
     try {
       await api.post('/regular-medications/', form)
       setForm({ product: '', interval_days: 30 })
+      toast.success('Нагадування додано')
       load()
     } catch (err) {
-      setError(errorMessage(err))
+      toast.error(errorMessage(err))
     }
   }
 
@@ -31,63 +40,61 @@ export default function RemindersPage() {
   const remove = (item) => api.delete(`/regular-medications/${item.id}/`).then(load)
 
   return (
-    <div className="row g-4">
-      <div className="col-lg-7">
-        <p className="text-muted">Ми нагадаємо, коли настане час знову замовити препарат, який ви приймаєте регулярно.</p>
-        {items.length > 0 && (
-          <table className="table bg-white">
-            <thead>
-              <tr>
-                <th>Препарат</th>
-                <th>Кожні</th>
-                <th>Наступне нагадування</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item.id} className={item.is_active ? '' : 'text-muted'}>
-                  <td>{item.product_name}</td>
-                  <td>{item.interval_days} дн.</td>
-                  <td>{item.is_active ? formatDate(item.next_reminder_date) : 'вимкнено'}</td>
-                  <td className="text-end text-nowrap">
-                    <button className="btn btn-sm btn-outline-secondary me-1" onClick={() => toggle(item)}>
-                      {item.is_active ? 'Вимкнути' : 'Увімкнути'}
-                    </button>
-                    <button className="btn btn-sm btn-outline-danger" onClick={() => remove(item)}>
-                      ✕
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-      <div className="col-lg-5">
-        <form className="card card-body" onSubmit={handleSubmit}>
-          <h5>Додати препарат</h5>
-          {error && <div className="alert alert-danger">{error}</div>}
-          <select className="form-select mb-2" required value={form.product} onChange={(e) => setForm({ ...form, product: e.target.value })}>
-            <option value="">Оберіть препарат</option>
-            {products.map((product) => (
-              <option key={product.id} value={product.id}>
-                {product.name}
-              </option>
-            ))}
-          </select>
-          <label className="form-label small mb-1">Нагадувати кожні (днів)</label>
-          <input
-            type="number"
-            min="1"
-            max="365"
-            className="form-control mb-3"
-            value={form.interval_days}
-            onChange={(e) => setForm({ ...form, interval_days: e.target.value })}
+    <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+      <div className="space-y-3">
+        {items.length === 0 && (
+          <EmptyState
+            icon={AlarmClock}
+            title="Нагадувань немає"
+            description="Додайте препарат, який приймаєте регулярно, — ми нагадаємо, коли час замовити знову."
           />
-          <button className="btn btn-success">Додати</button>
-        </form>
+        )}
+        {items.map((item) => (
+          <div key={item.id} className={cn('flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm', !item.is_active && 'opacity-60')}>
+            <span className="flex size-11 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
+              <CalendarClock className="size-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="font-semibold">{item.product_name}</div>
+              <div className="text-sm text-muted-foreground">
+                Кожні {item.interval_days} дн. · {item.is_active ? `наступне ${formatDate(item.next_reminder_date)}` : 'вимкнено'}
+              </div>
+            </div>
+            <Hint text={item.is_active ? 'Призупинити нагадування' : 'Увімкнути нагадування'}>
+              <span>
+                <Switch checked={item.is_active} onCheckedChange={() => toggle(item)} />
+              </span>
+            </Hint>
+            <Hint text="Видалити">
+              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" onClick={() => remove(item)}>
+                <Trash2 />
+              </Button>
+            </Hint>
+          </div>
+        ))}
       </div>
+      <form className="h-fit space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm" onSubmit={handleSubmit}>
+        <h2 className="font-semibold">Новий регулярний препарат</h2>
+        <div className="space-y-1.5">
+          <Label htmlFor="product">Препарат</Label>
+          <NativeSelect id="product" className="w-full" required value={form.product} onChange={(e) => setForm({ ...form, product: e.target.value })}>
+            <NativeSelectOption value="">Оберіть препарат</NativeSelectOption>
+            {products.map((product) => (
+              <NativeSelectOption key={product.id} value={product.id}>
+                {product.name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="interval">Нагадувати кожні, днів</Label>
+          <Input id="interval" type="number" min="1" max="365" value={form.interval_days} onChange={(e) => setForm({ ...form, interval_days: e.target.value })} />
+          <p className="text-xs text-muted-foreground">Наприклад, 30 — для упаковки на місяць.</p>
+        </div>
+        <Button className="w-full">
+          <Plus /> Додати
+        </Button>
+      </form>
     </div>
   )
 }

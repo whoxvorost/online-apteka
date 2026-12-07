@@ -1,5 +1,8 @@
+import { BarChart3, ShoppingCart, Users, Wallet } from 'lucide-react'
+import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import api from '../../api/client'
+import PageHeader from '../../components/PageHeader'
 import { CATEGORY_LABELS, formatDate, formatPrice } from '../../utils'
 
 const STATUS_LABELS = {
@@ -11,21 +14,38 @@ const STATUS_LABELS = {
   cancelled: 'Скасовані',
 }
 
-function Bars({ rows, value, label }) {
+function Bars({ rows, value, label, format = (v) => v }) {
+  if (rows.length === 0) return <p className="text-sm text-muted-foreground">Даних ще немає.</p>
   const max = Math.max(...rows.map(value), 1)
-  return rows.map((row) => (
-    <div key={label(row)} className="d-flex align-items-center mb-1 small">
-      <div style={{ width: 180 }} className="text-truncate">
-        {label(row)}
-      </div>
-      <div className="flex-grow-1 bg-light rounded">
-        <div className="bg-success rounded" style={{ width: `${(value(row) / max) * 100}%`, height: 14 }} />
-      </div>
-      <div style={{ width: 90 }} className="text-end">
-        {value(row)}
-      </div>
+  return (
+    <div className="space-y-2.5">
+      {rows.map((row, i) => (
+        <div key={label(row)} className="text-sm">
+          <div className="mb-1 flex justify-between gap-3">
+            <span className="truncate text-muted-foreground">{label(row)}</span>
+            <span className="font-semibold">{format(value(row))}</span>
+          </div>
+          <div className="h-2.5 overflow-hidden rounded-full bg-muted">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${(value(row) / max) * 100}%` }}
+              transition={{ duration: 0.6, delay: i * 0.05 }}
+              className="h-full rounded-full bg-gradient-to-r from-teal to-teal-dark"
+            />
+          </div>
+        </div>
+      ))}
     </div>
-  ))
+  )
+}
+
+function Panel({ title, children }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+      <h2 className="mb-4 font-semibold">{title}</h2>
+      {children}
+    </div>
+  )
 }
 
 export default function AdminStatsPage() {
@@ -37,53 +57,44 @@ export default function AdminStatsPage() {
 
   if (!stats) return null
 
+  const tiles = [
+    [ShoppingCart, 'Замовлень за 30 днів', stats.orders_30_days],
+    [Wallet, 'Виручка за 30 днів', formatPrice(stats.revenue_30_days)],
+    [Users, 'Клієнтів', stats.clients_by_category.reduce((sum, row) => sum + row.count, 0)],
+  ]
+
   return (
-    <div className="container">
-      <h2 className="mb-3">Статистика</h2>
-      <div className="row g-3 mb-4">
-        <div className="col-md-4">
-          <div className="card card-body">
-            <div className="text-muted small">Замовлень за 30 днів</div>
-            <div className="display-6">{stats.orders_30_days}</div>
-          </div>
-        </div>
-        <div className="col-md-4">
-          <div className="card card-body">
-            <div className="text-muted small">Виручка за 30 днів</div>
-            <div className="display-6">{formatPrice(stats.revenue_30_days)}</div>
-          </div>
-        </div>
-        <div className="col-md-4">
-          <div className="card card-body">
-            <div className="text-muted small">Клієнтів</div>
-            <div className="display-6">{stats.clients_by_category.reduce((sum, row) => sum + row.count, 0)}</div>
-          </div>
-        </div>
+    <>
+      <PageHeader icon={BarChart3} title="Статистика" subtitle="За останні 30 днів, без скасованих замовлень" />
+      <div className="mb-6 grid gap-4 md:grid-cols-3">
+        {tiles.map(([Icon, label, value], i) => (
+          <motion.div
+            key={label}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.08 }}
+            className={`rounded-2xl p-5 shadow-sm ${i === 1 ? 'bg-coal text-white' : 'border border-border bg-card'}`}
+          >
+            <Icon className={`mb-3 size-6 ${i === 1 ? 'text-[#8fc1cd]' : 'text-teal'}`} />
+            <div className={`text-sm ${i === 1 ? 'text-ice/70' : 'text-muted-foreground'}`}>{label}</div>
+            <div className="text-3xl font-extrabold tracking-tight">{value}</div>
+          </motion.div>
+        ))}
       </div>
-      <div className="row g-4">
-        <div className="col-lg-6">
-          <div className="card card-body">
-            <h6>Виручка по днях, ₴</h6>
-            {stats.by_day.length === 0 && <p className="text-muted small">Даних ще немає.</p>}
-            <Bars rows={stats.by_day} value={(row) => Number(row.revenue)} label={(row) => `${formatDate(row.day)} (${row.orders} зам.)`} />
-          </div>
-        </div>
-        <div className="col-lg-6">
-          <div className="card card-body mb-4">
-            <h6>Топ-5 товарів, шт.</h6>
-            {stats.top_products.length === 0 && <p className="text-muted small">Даних ще немає.</p>}
-            <Bars rows={stats.top_products} value={(row) => row.quantity} label={(row) => row.name} />
-          </div>
-          <div className="card card-body mb-4">
-            <h6>Замовлення за статусами</h6>
-            <Bars rows={stats.by_status} value={(row) => row.count} label={(row) => STATUS_LABELS[row.status]} />
-          </div>
-          <div className="card card-body">
-            <h6>Клієнти за категоріями</h6>
-            <Bars rows={stats.clients_by_category} value={(row) => row.count} label={(row) => CATEGORY_LABELS[row.customer_category]} />
-          </div>
-        </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Panel title="Виручка по днях">
+          <Bars rows={stats.by_day} value={(row) => Number(row.revenue)} label={(row) => `${formatDate(row.day)} · ${row.orders} зам.`} format={formatPrice} />
+        </Panel>
+        <Panel title="Топ-5 товарів, шт.">
+          <Bars rows={stats.top_products} value={(row) => row.quantity} label={(row) => row.name} />
+        </Panel>
+        <Panel title="Замовлення за статусами">
+          <Bars rows={stats.by_status} value={(row) => row.count} label={(row) => STATUS_LABELS[row.status]} />
+        </Panel>
+        <Panel title="Клієнти за категоріями">
+          <Bars rows={stats.clients_by_category} value={(row) => row.count} label={(row) => CATEGORY_LABELS[row.customer_category]} />
+        </Panel>
       </div>
-    </div>
+    </>
   )
 }

@@ -1,5 +1,18 @@
+import { CalendarRange, Megaphone, Send, Tag, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
 import api, { errorMessage } from '../../api/client'
+import ConfirmButton from '../../components/ConfirmButton'
+import EmptyState from '../../components/EmptyState'
+import { InfoHint } from '../../components/Hint'
+import PageHeader from '../../components/PageHeader'
 import { formatDate } from '../../utils'
 
 const EMPTY = { title: '', description: '', discount_percent: 10, category: '', product: '', starts_at: '', ends_at: '', is_seasonal: false }
@@ -9,7 +22,6 @@ export default function AdminPromotionsPage() {
   const [categories, setCategories] = useState([])
   const [products, setProducts] = useState([])
   const [form, setForm] = useState(EMPTY)
-  const [message, setMessage] = useState(null)
 
   const load = () => api.get('/admin/promotions/').then(({ data }) => setPromotions(data))
 
@@ -26,102 +38,121 @@ export default function AdminPromotionsPage() {
     try {
       await api.post('/admin/promotions/', { ...form, category: form.category || null, product: form.product || null })
       setForm(EMPTY)
-      setMessage({ type: 'success', text: 'Акцію створено, клієнти отримали сповіщення' })
+      toast.success('Акцію створено', { description: 'Клієнти отримали сповіщення' })
       load()
     } catch (err) {
-      setMessage({ type: 'danger', text: errorMessage(err) })
+      toast.error(errorMessage(err))
     }
   }
 
   const remove = async (promotion) => {
-    if (!confirm(`Видалити акцію «${promotion.title}»?`)) return
     await api.delete(`/admin/promotions/${promotion.id}/`)
+    toast.success('Акцію видалено')
     load()
   }
 
   const today = new Date().toISOString().slice(0, 10)
 
   return (
-    <div className="container">
-      <h2 className="mb-3">Акції</h2>
-      <div className="row g-4">
-        <div className="col-lg-7">
-          <table className="table bg-white">
-            <thead>
-              <tr>
-                <th>Назва</th>
-                <th>Знижка</th>
-                <th>На що</th>
-                <th>Період</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {promotions.map((p) => (
-                <tr key={p.id} className={p.ends_at < today ? 'text-muted' : ''}>
-                  <td>
-                    {p.title} {p.is_seasonal && <span className="badge bg-info text-dark">сезонна</span>}
-                  </td>
-                  <td>{p.discount_percent}%</td>
-                  <td>{p.product_name || p.category_name}</td>
-                  <td className="small">
-                    {formatDate(p.starts_at)} – {formatDate(p.ends_at)}
-                  </td>
-                  <td>
-                    <button className="btn btn-sm btn-outline-danger" onClick={() => remove(p)}>
-                      ✕
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <>
+      <PageHeader icon={Megaphone} title="Акції" subtitle="Нова акція одразу розсилається всім клієнтам" />
+      <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+        <div className="space-y-3">
+          {promotions.length === 0 && <EmptyState icon={Tag} title="Акцій ще немає" description="Створіть першу акцію у формі праворуч." />}
+          {promotions.map((p) => {
+            const active = p.starts_at <= today && p.ends_at >= today
+            return (
+              <div key={p.id} className={cn('flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm', p.ends_at < today && 'opacity-60')}>
+                <div
+                  className={cn(
+                    'flex size-14 shrink-0 items-center justify-center rounded-xl text-lg font-extrabold',
+                    active ? 'bg-teal text-white' : 'bg-muted text-muted-foreground',
+                  )}
+                >
+                  −{p.discount_percent}%
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 font-semibold">
+                    {p.title}
+                    {p.is_seasonal && <span className="rounded-md bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">сезонна</span>}
+                    {active && <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">діє</span>}
+                  </div>
+                  <div className="text-sm text-muted-foreground">{p.product_name || p.category_name}</div>
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <CalendarRange className="size-3" /> {formatDate(p.starts_at)} – {formatDate(p.ends_at)}
+                  </div>
+                </div>
+                <ConfirmButton
+                  variant="ghost"
+                  size="icon"
+                  className="text-muted-foreground hover:text-destructive"
+                  title={`Видалити акцію «${p.title}»?`}
+                  description="Ціни на товари повернуться до звичайних."
+                  confirmLabel="Видалити"
+                  onConfirm={() => remove(p)}
+                  aria-label="Видалити"
+                >
+                  <Trash2 />
+                </ConfirmButton>
+              </div>
+            )
+          })}
         </div>
-        <div className="col-lg-5">
-          <form className="card card-body" onSubmit={handleSubmit}>
-            <h5>Нова акція</h5>
-            {message && <div className={`alert alert-${message.type}`}>{message.text}</div>}
-            <input className="form-control mb-2" placeholder="Назва" required value={form.title} onChange={(e) => set('title', e.target.value)} />
-            <textarea className="form-control mb-2" placeholder="Опис" rows="2" value={form.description} onChange={(e) => set('description', e.target.value)} />
-            <label className="form-label small mb-1">Знижка, %</label>
-            <input type="number" min="1" max="90" className="form-control mb-2" required value={form.discount_percent} onChange={(e) => set('discount_percent', e.target.value)} />
-            <label className="form-label small mb-1">Категорія або конкретний товар</label>
-            <select className="form-select mb-2" value={form.category} onChange={(e) => set('category', e.target.value)}>
-              <option value="">— категорія —</option>
+
+        <form className="h-fit space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm" onSubmit={handleSubmit}>
+          <h2 className="font-semibold">Нова акція</h2>
+          <div className="space-y-1.5">
+            <Label htmlFor="title">Назва</Label>
+            <Input id="title" required value={form.title} onChange={(e) => set('title', e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="description">Опис</Label>
+            <Textarea id="description" rows="2" value={form.description} onChange={(e) => set('description', e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="discount">Знижка, %</Label>
+            <Input id="discount" type="number" min="1" max="90" required value={form.discount_percent} onChange={(e) => set('discount_percent', e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="flex items-center gap-1.5">
+              На що діє <InfoHint text="Оберіть категорію або конкретний товар. Якщо обрано товар, акція діє лише на нього" />
+            </Label>
+            <NativeSelect className="w-full" value={form.category} onChange={(e) => set('category', e.target.value)}>
+              <NativeSelectOption value="">— категорія —</NativeSelectOption>
               {categories.map((c) => (
-                <option key={c.id} value={c.id}>
+                <NativeSelectOption key={c.id} value={c.id}>
                   {c.name}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-            <select className="form-select mb-2" value={form.product} onChange={(e) => set('product', e.target.value)}>
-              <option value="">— товар —</option>
+            </NativeSelect>
+            <NativeSelect className="w-full" value={form.product} onChange={(e) => set('product', e.target.value)}>
+              <NativeSelectOption value="">— товар —</NativeSelectOption>
               {products.map((p) => (
-                <option key={p.id} value={p.id}>
+                <NativeSelectOption key={p.id} value={p.id}>
                   {p.name}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-            <div className="row g-2 mb-2">
-              <div className="col">
-                <label className="form-label small mb-1">Початок</label>
-                <input type="date" className="form-control" required value={form.starts_at} onChange={(e) => set('starts_at', e.target.value)} />
-              </div>
-              <div className="col">
-                <label className="form-label small mb-1">Кінець</label>
-                <input type="date" className="form-control" required value={form.ends_at} onChange={(e) => set('ends_at', e.target.value)} />
-              </div>
+            </NativeSelect>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="starts_at">Початок</Label>
+              <Input id="starts_at" type="date" required value={form.starts_at} onChange={(e) => set('starts_at', e.target.value)} />
             </div>
-            <div className="form-check mb-3">
-              <input id="seasonal" type="checkbox" className="form-check-input" checked={form.is_seasonal} onChange={(e) => set('is_seasonal', e.target.checked)} />
-              <label htmlFor="seasonal" className="form-check-label">
-                Сезонна знижка
-              </label>
+            <div className="space-y-1.5">
+              <Label htmlFor="ends_at">Кінець</Label>
+              <Input id="ends_at" type="date" required value={form.ends_at} onChange={(e) => set('ends_at', e.target.value)} />
             </div>
-            <button className="btn btn-success">Створити і розіслати</button>
-          </form>
-        </div>
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox checked={form.is_seasonal} onCheckedChange={(checked) => set('is_seasonal', checked === true)} />
+            Сезонна знижка
+          </label>
+          <Button className="w-full">
+            <Send /> Створити і розіслати
+          </Button>
+        </form>
       </div>
-    </div>
+    </>
   )
 }
