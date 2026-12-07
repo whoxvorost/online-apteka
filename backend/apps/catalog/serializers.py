@@ -77,3 +77,30 @@ class ProductDetailSerializer(ProductSerializer):
             {'pharmacy': PharmacySerializer(stock.pharmacy).data, 'quantity': stock.quantity}
             for stock in stocks
         ]
+
+
+class AdminProductSerializer(serializers.ModelSerializer):
+    category_name = serializers.CharField(source='category.name', read_only=True)
+    manufacturer_name = serializers.CharField(source='manufacturer.name', read_only=True)
+    total_stock = serializers.IntegerField(read_only=True)
+    stocks = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Product
+        fields = (
+            'id', 'name', 'description', 'image', 'price', 'category', 'category_name', 'manufacturer',
+            'manufacturer_name', 'is_prescription', 'social_eligible', 'is_active', 'total_stock', 'stocks',
+        )
+        extra_kwargs = {'price': {'min_value': 0}}
+
+    def get_stocks(self, product):
+        quantities = {stock.pharmacy_id: stock.quantity for stock in product.stocks.all()}
+        return [
+            {'pharmacy': pharmacy.id, 'pharmacy_name': f'{pharmacy.name}, {pharmacy.city}', 'quantity': quantities.get(pharmacy.id, 0)}
+            for pharmacy in self.context['pharmacies']
+        ]
+
+
+class StockUpdateSerializer(serializers.Serializer):
+    pharmacy = serializers.PrimaryKeyRelatedField(queryset=Pharmacy.objects.all())
+    quantity = serializers.IntegerField(min_value=0)

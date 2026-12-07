@@ -1,5 +1,8 @@
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import Case, Value, When
+
+HOME_CITY = 'Львів'
 
 
 class Category(models.Model):
@@ -62,7 +65,7 @@ class Pharmacy(models.Model):
     class Meta:
         verbose_name = 'Аптека'
         verbose_name_plural = 'Аптеки'
-        ordering = ['city', 'name']
+        ordering = [Case(When(city=HOME_CITY, then=Value(0)), default=Value(1)), 'city', 'name']
 
     def __str__(self):
         return f'{self.name} ({self.city}, {self.address})'
