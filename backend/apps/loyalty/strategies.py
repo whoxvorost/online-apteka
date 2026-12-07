@@ -27,6 +27,9 @@ class DiscountStrategy(ABC):
     def has_free_delivery(self):
         return False
 
+    def description(self):
+        return 'без знижки'
+
     def bonus_for(self, amount):
         return percent_of(amount, self.bonus_percent())
 
@@ -47,6 +50,9 @@ class SocialDiscount(DiscountStrategy):
     def bonus_percent(self):
         return self.settings.social_bonus_percent
 
+    def description(self):
+        return f'{self.settings.social_discount_percent}% на препарати із соціальною знижкою'
+
 
 class PremiumDiscount(DiscountStrategy):
     def discount_for(self, lines):
@@ -57,6 +63,9 @@ class PremiumDiscount(DiscountStrategy):
 
     def has_free_delivery(self):
         return True
+
+    def description(self):
+        return f'{self.settings.premium_discount_percent}% на всі товари та безкоштовна доставка'
 
 
 class DiscountStrategyFactory:
