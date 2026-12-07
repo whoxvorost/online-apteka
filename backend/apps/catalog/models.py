@@ -4,7 +4,6 @@ from django.db import models
 
 class Category(models.Model):
     name = models.CharField('Назва', max_length=100)
-    slug = models.SlugField(unique=True)
     description = models.TextField('Опис', blank=True)
 
     class Meta:
@@ -31,7 +30,6 @@ class Manufacturer(models.Model):
 
 class Product(models.Model):
     name = models.CharField('Назва', max_length=200)
-    slug = models.SlugField(unique=True, max_length=220)
     description = models.TextField('Опис', blank=True)
     image = models.ImageField('Фото', upload_to='products/', blank=True)
     price = models.DecimalField('Ціна', max_digits=10, decimal_places=2)

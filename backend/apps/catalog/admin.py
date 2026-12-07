@@ -10,8 +10,7 @@ class StockInline(admin.TabularInline):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'slug')
-    prepopulated_fields = {'slug': ('name',)}
+    list_display = ('name',)
 
 
 @admin.register(Manufacturer)
@@ -26,7 +25,6 @@ class ProductAdmin(admin.ModelAdmin):
     list_filter = ('category', 'manufacturer', 'is_prescription', 'social_eligible', 'is_active')
     list_editable = ('price', 'is_active')
     search_fields = ('name', 'description')
-    prepopulated_fields = {'slug': ('name',)}
     inlines = [StockInline]
 
 
