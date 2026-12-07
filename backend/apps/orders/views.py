@@ -1,3 +1,8 @@
+from datetime import timedelta
+
+from django.db.models import Count, Sum
+from django.db.models.functions import TruncDate
+from django.utils import timezone
 from rest_framework import generics, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -5,9 +10,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.catalog.pricing import active_promotions, price_with_promo
-from apps.core.permissions import IsClient
+from apps.accounts.models import User
+from apps.core.permissions import IsAdminRole, IsClient, IsStaffRole
 
-from .models import Cart, Order
+from .models import Cart, Order, OrderItem
 from .serializers import CartItemSerializer, CheckoutSerializer, OrderSerializer
 from .services import CheckoutFacade, repeat_order
 from .states import InvalidTransition
@@ -110,3 +116,63 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
         except InvalidTransition as exc:
             raise ValidationError({'detail': str(exc)})
         return Response(OrderSerializer(order).data)
+
+
+class StaffOrderViewSet(viewsets.ReadOnlyModelViewSet):
+    permission_classes = [IsStaffRole]
+    serializer_class = OrderSerializer
+    filterset_fields = ('status', 'delivery_type', 'pharmacy')
+
+    def get_queryset(self):
+        return Order.objects.select_related('pharmacy', 'prescription', 'user').prefetch_related('items__product')
+
+    @action(detail=True, methods=['post'])
+    def transition(self, request, pk=None):
+        order = self.get_object()
+        name = request.data.get('action')
+        state = order.state
+        if name not in state.available_actions():
+            raise ValidationError({'detail': 'Ця дія недоступна для поточного статусу.'})
+        try:
+            getattr(state, name)()
+        except InvalidTransition as exc:
+            raise ValidationError({'detail': str(exc)})
+        return Response(OrderSerializer(order).data)
+
+
+class AdminStatsView(APIView):
+    permission_classes = [IsAdminRole]
+
+    def get(self, request):
+        since = timezone.now() - timedelta(days=30)
+        orders = Order.objects.filter(created_at__gte=since).exclude(status=Order.Status.CANCELLED)
+        by_day = (
+            orders.annotate(day=TruncDate('created_at'))
+            .values('day')
+            .annotate(orders=Count('id'), revenue=Sum('total'))
+            .order_by('day')
+        )
+        top_products = (
+            OrderItem.objects.filter(order__in=orders)
+            .values('product__name')
+            .annotate(quantity=Sum('quantity'))
+            .order_by('-quantity')[:5]
+        )
+        totals = orders.aggregate(orders=Count('id'), revenue=Sum('total', default=0))
+        return Response({
+            'orders_30_days': totals['orders'],
+            'revenue_30_days': str(totals['revenue']),
+            'by_day': [
+                {'day': row['day'], 'orders': row['orders'], 'revenue': str(row['revenue'])} for row in by_day
+            ],
+            'top_products': [
+                {'name': row['product__name'], 'quantity': row['quantity']} for row in top_products
+            ],
+            'by_status': list(Order.objects.values('status').annotate(count=Count('id')).order_by('status')),
+            'clients_by_category': list(
+                User.objects.filter(role=User.Role.CLIENT)
+                .values('customer_category')
+                .annotate(count=Count('id'))
+                .order_by('customer_category')
+            ),
+        })
