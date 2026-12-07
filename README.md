@@ -11,7 +11,7 @@
 |---|---|
 | Бекенд | Python 3.12+, Django 6, Django REST Framework, Simple JWT, django-filter |
 | База даних | PostgreSQL 16 (Docker) |
-| Фронтенд | React 19, Vite, React Router, Axios, Bootstrap 5 |
+| Фронтенд | React 19, Vite, React Router, Axios, Tailwind CSS 4, shadcn/ui (Radix), Motion, Lucide |
 | Адмін-частина | Django admin + сторінки фармацевта й адміністратора у React |
 
 ## Можливості
@@ -50,7 +50,8 @@ frontend/
   src/
     api/                  axios-клієнт з JWT
     context/              авторизація, лічильники кошика й сповіщень
-    components/           спільні компоненти
+    components/           спільні компоненти, ui/ — базові компоненти shadcn/ui
+    lib/                  утиліта cn для класів Tailwind
     pages/                сторінки клієнта, фармацевта, адміністратора
 docs/
   diagrams.md             Use Case, діаграма класів, послідовності, станів
@@ -162,3 +163,8 @@ POST /api/staff/prescriptions/{id}/approve/
 POST /api/admin/promotions/           нова акція з розсилкою
 GET  /api/admin/stats/                статистика
 ```
+
+## Інтерфейс
+
+Палітра: `#D9E7E8` (світлий), `#528A9A` (основний бірюзовий), `#25252B` (темний). Кольори задані CSS-змінними в `frontend/src/index.css`.
+Зображення товарів малюються як SVG-упаковки (`ProductArt`) з кольором за категорією. Якщо в Django admin завантажити фото товару, показується воно.
