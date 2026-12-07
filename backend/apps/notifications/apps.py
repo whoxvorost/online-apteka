@@ -8,6 +8,7 @@ class NotificationsConfig(AppConfig):
     def ready(self):
         from apps.core.events import ALL_EVENTS, event_bus
 
+        from . import signals  # noqa: F401
         from .senders import EmailNotifier, InAppNotifier
 
         senders = [InAppNotifier(), EmailNotifier()]
