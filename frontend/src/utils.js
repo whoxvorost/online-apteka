@@ -10,3 +10,23 @@ export const CATEGORY_LABELS = {
   social: 'Соціальний',
   premium: 'Преміум',
 }
+
+export const STATUS_COLORS = {
+  new: 'primary',
+  confirmed: 'info',
+  ready_for_pickup: 'warning',
+  shipped: 'warning',
+  completed: 'success',
+  cancelled: 'secondary',
+  pending: 'warning',
+  approved: 'success',
+  rejected: 'danger',
+}
+
+export const ACTION_LABELS = {
+  confirm: 'Підтвердити',
+  mark_ready: 'Готове до видачі',
+  ship: 'Передати кур\'єру',
+  complete: 'Виконано',
+  cancel: 'Скасувати',
+}

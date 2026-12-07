@@ -5,12 +5,15 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
+import { ShopProvider } from './context/ShopContext.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <App />
+        <ShopProvider>
+          <App />
+        </ShopProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
