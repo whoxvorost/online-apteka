@@ -37,7 +37,7 @@ export default function Footer() {
           <p className="flex gap-2"><ShieldCheck className="size-4 shrink-0 text-teal" /> Рецепти перевіряє фармацевт</p>
         </div>
       </div>
-      <div className="border-t border-white/10 py-4 text-center text-xs text-ice/50">© {new Date().getFullYear()} Крапля — інтернет-аптека</div>
+      <div className="border-t border-white/10 py-4 text-center text-xs text-ice/50">© {new Date().getFullYear()} Волошка — інтернет-аптека</div>
     </footer>
   )
 }

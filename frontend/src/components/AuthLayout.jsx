@@ -15,7 +15,7 @@ export default function AuthLayout({ title, subtitle, children }) {
         <div className="absolute -bottom-20 -left-20 size-64 rounded-full bg-teal/40 blur-3xl" />
         <div className="relative">
           <LogoMark className="size-12" />
-          <h2 className="mt-6 text-3xl font-extrabold tracking-tight">Крапля турботи щодня</h2>
+          <h2 className="mt-6 text-3xl font-extrabold tracking-tight">Турбота про здоров’я щодня</h2>
           <p className="mt-2 text-ice/70">Один акаунт — замовлення, рецепти, бонуси та нагадування.</p>
           <div className="mt-10 space-y-5">
             {BENEFITS.map(([Icon, name, text], i) => (
