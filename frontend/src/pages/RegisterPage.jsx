@@ -46,7 +46,7 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout title="Реєстрація" subtitle="Створіть акаунт за хвилину">
-      <form className="grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
+      <form className="grid grid-cols-1 gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
         {FIELDS.map(([name, label, type, required, icon, hint]) => (
           <div key={name} className={`space-y-1.5 ${name === 'address' ? 'sm:col-span-2' : ''}`}>
             <Label htmlFor={name} className="flex items-center gap-1.5">

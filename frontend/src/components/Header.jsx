@@ -148,7 +148,7 @@ export default function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40">
+    <header className="relative z-40 md:sticky md:top-0">
       <div className="border-b border-border bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-18 max-w-7xl items-center gap-6 px-4">
           <Logo />
@@ -181,7 +181,7 @@ export default function Header() {
         <div className="px-4 pb-2 md:hidden">
           <HeaderSearch key={params.get('search') || ''} className="max-w-none" />
         </div>
-        <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+        <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 pr-10 pb-2 [mask-image:linear-gradient(to_right,#000_85%,transparent)] [scrollbar-width:none] lg:[mask-image:none]">
           {LINKS[user?.role || 'guest'].map(([to, label]) => (
             <NavLink
               key={to}

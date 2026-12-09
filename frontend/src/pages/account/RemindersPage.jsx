@@ -40,7 +40,7 @@ export default function RemindersPage() {
   const remove = (item) => api.delete(`/regular-medications/${item.id}/`).then(load)
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="space-y-3">
         {items.length === 0 && (
           <EmptyState

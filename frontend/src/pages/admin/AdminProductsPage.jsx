@@ -163,7 +163,7 @@ export default function AdminProductsPage() {
           <PackagePlus /> Новий товар
         </Button>
       </PageHeader>
-      <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-3">
           <div className="relative">
             <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />

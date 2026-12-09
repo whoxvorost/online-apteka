@@ -54,7 +54,7 @@ export default function PrescriptionsPage() {
   const visible = products.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()))
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-3">
         {prescriptions.length === 0 && (
           <EmptyState icon={FileText} title="Рецептів ще немає" description="Додайте рецепт праворуч — після перевірки фармацевтом його можна використати при оформленні." />

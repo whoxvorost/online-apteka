@@ -71,7 +71,7 @@ export default function CartPage() {
     <>
       <PageHeader icon={ShoppingBag} title="Кошик" subtitle={`${cart.count} шт. товарів`} />
       <CheckoutSteps current={0} />
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-3">
           <AnimatePresence initial={false}>
             {cart.items.map((item) => (

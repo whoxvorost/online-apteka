@@ -56,7 +56,7 @@ export default function AdminPromotionsPage() {
   return (
     <>
       <PageHeader icon={Megaphone} title="Акції" subtitle="Нова акція одразу розсилається всім клієнтам" />
-      <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-3">
           {promotions.length === 0 && <EmptyState icon={Tag} title="Акцій ще немає" description="Створіть першу акцію у формі праворуч." />}
           {promotions.map((p) => {

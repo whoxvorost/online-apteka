@@ -155,10 +155,10 @@ export default function CheckoutPage() {
     <>
       <PageHeader icon={CreditCard} title="Оформлення замовлення" subtitle="Кілька кроків — і ліки вже в дорозі" />
       <CheckoutSteps current={1} />
-      <form className="grid gap-6 lg:grid-cols-[1fr_380px]" onSubmit={handleSubmit}>
+      <form className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]" onSubmit={handleSubmit}>
         <div className="space-y-4">
           <Section number="1" title="Спосіб отримання">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {DELIVERY.map(([value, title, text, icon]) => (
                 <ChoiceCard key={value} active={form.delivery_type === value} onClick={() => set('delivery_type', value)} icon={icon} title={title} text={text} />
               ))}
@@ -182,7 +182,7 @@ export default function CheckoutPage() {
                 <NativeSelectOption key={c}>{c}</NativeSelectOption>
               ))}
             </NativeSelect>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {cityPharmacies.map((p) => (
                 <ChoiceCard key={p.id} active={form.pharmacy === String(p.id)} onClick={() => set('pharmacy', String(p.id))} title={p.name} text={`${p.city}, ${p.address}`}>
                   <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
@@ -240,7 +240,7 @@ export default function CheckoutPage() {
           </Section>
 
           <Section number={preview?.requires_prescription ? 5 : 4} title="Оплата">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {PAYMENT.map(([value, title, text, icon]) => (
                 <ChoiceCard key={value} active={form.payment_method === value} onClick={() => set('payment_method', value)} icon={icon} title={title} text={text} />
               ))}

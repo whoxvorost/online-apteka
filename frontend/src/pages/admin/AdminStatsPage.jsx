@@ -78,7 +78,7 @@ export default function AdminStatsPage() {
           </div>
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title="Виручка по днях">
           <Bars rows={stats.by_day} value={(row) => Number(row.revenue)} label={(row) => `${formatDate(row.day)}, ${row.orders} зам.`} format={formatPrice} />
         </Panel>

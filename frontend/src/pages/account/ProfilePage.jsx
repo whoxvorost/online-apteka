@@ -92,7 +92,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[400px_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[400px_minmax(0,1fr)]">
       <div className="space-y-4">
         {loyalty && <LoyaltyCard loyalty={loyalty} name={`${user.first_name} ${user.last_name}`} />}
         {loyalty?.transactions.length > 0 && (
@@ -119,7 +119,7 @@ export default function ProfilePage() {
       <form className="h-fit rounded-2xl border border-border bg-card p-6" onSubmit={handleSubmit}>
         <h2 className="mb-1 text-lg font-semibold">Особисті дані</h2>
         <p className="mb-5 text-sm text-muted-foreground">Місто та адресу підставимо під час оформлення замовлення.</p>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {FIELDS.map(([name, label]) => (
             <div key={name} className="space-y-1.5">
               <Label htmlFor={name}>{label}</Label>

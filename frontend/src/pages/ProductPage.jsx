@@ -57,16 +57,16 @@ export default function ProductPage() {
         <ArrowLeft className="size-4" /> До каталогу
       </Link>
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div className="overflow-hidden rounded-2xl border border-border">
-          <ProductImage product={product} className="aspect-square p-10" />
+          <ProductImage product={product} className="aspect-[4/3] p-6 sm:aspect-square sm:p-10" />
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <span className="w-fit rounded-full px-3 py-1 text-xs font-semibold" style={{ background: `${color}1f`, color }}>
             {product.category_name}
           </span>
-          <h1 className="text-3xl font-extrabold tracking-tight text-coal">{product.name}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-coal sm:text-3xl">{product.name}</h1>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Building2 className="size-4" /> {product.manufacturer_name}
           </div>
@@ -85,7 +85,7 @@ export default function ProductPage() {
             </div>
 
             {canBuy && product.total_stock > 0 && (
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <div className="flex items-center rounded-xl border border-border">
                   <Button variant="ghost" size="icon" onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Менше">
                     <Minus />
@@ -95,7 +95,7 @@ export default function ProductPage() {
                     <Plus />
                   </Button>
                 </div>
-                <Button size="lg" className="flex-1" onClick={() => addToCart(product, quantity)}>
+                <Button size="lg" className="min-w-40 flex-1" onClick={() => addToCart(product, quantity)}>
                   <ShoppingBag /> Додати в кошик
                 </Button>
               </div>
@@ -134,7 +134,7 @@ export default function ProductPage() {
             ))}
           </NativeSelect>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {product.availability.map(({ pharmacy, quantity: count }) => (
             <div
               key={pharmacy.id}

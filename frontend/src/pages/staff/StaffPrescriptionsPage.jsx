@@ -44,7 +44,7 @@ export default function StaffPrescriptionsPage() {
       <PageHeader icon={FileSearch} title="Перевірка рецептів" subtitle="Звірте фото з даними рецепта перед підтвердженням" />
       <Pills options={STATUSES} value={status} onChange={setStatus} />
       {items.length === 0 && <EmptyState icon={FileSearch} title="Рецептів немає" description="Нові рецепти клієнтів з'являться тут." />}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {items.map((item) => (
           <div key={item.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
             <div className="flex items-start justify-between">

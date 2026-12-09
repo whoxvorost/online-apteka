@@ -9,7 +9,7 @@ const BENEFITS = [
 
 export default function AuthLayout({ title, subtitle, children }) {
   return (
-    <div className="mx-auto grid max-w-5xl overflow-hidden rounded-2xl border border-border bg-card md:grid-cols-[1fr_1.1fr]">
+    <div className="mx-auto grid max-w-5xl overflow-hidden rounded-2xl border border-border bg-card md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="hidden bg-ice/60 p-10 md:block">
         <div>
           <LogoMark className="size-12" />
