@@ -70,10 +70,6 @@ class OrderBuilder:
             self.lines.append(Line(item.product, item.quantity, price_with_promo(item.product, promotions)))
         return self
 
-    def from_lines(self, lines):
-        self.lines = list(lines)
-        return self
-
     def at_pharmacy(self, pharmacy):
         self.pharmacy = pharmacy
         return self
