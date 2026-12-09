@@ -46,7 +46,7 @@ export default function StaffPrescriptionsPage() {
       {items.length === 0 && <EmptyState icon={FileSearch} title="Рецептів немає" description="Нові рецепти клієнтів з'являться тут." />}
       <div className="grid gap-4 md:grid-cols-2">
         {items.map((item) => (
-          <div key={item.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <div key={item.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
             <div className="flex items-start justify-between">
               <div className="font-semibold">Рецепт №{item.number}</div>
               <StatusBadge status={item.status} label={item.status_display} />
@@ -59,7 +59,7 @@ export default function StaffPrescriptionsPage() {
                 <Stethoscope className="size-4" /> {item.doctor_name}
               </div>
               <div className="text-xs">
-                Виданий {formatDate(item.issued_at)} · дійсний до {formatDate(item.expires_at)}
+                Виданий {formatDate(item.issued_at)}, дійсний до {formatDate(item.expires_at)}
               </div>
             </div>
             <div className="flex flex-wrap gap-1.5">

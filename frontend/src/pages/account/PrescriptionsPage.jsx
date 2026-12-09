@@ -60,7 +60,7 @@ export default function PrescriptionsPage() {
           <EmptyState icon={FileText} title="Рецептів ще немає" description="Додайте рецепт праворуч — після перевірки фармацевтом його можна використати при оформленні." />
         )}
         {prescriptions.map((p) => (
-          <div key={p.id} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <div key={p.id} className="rounded-2xl border border-border bg-card p-5">
             <div className="mb-2 flex items-start justify-between gap-3">
               <div>
                 <div className="font-semibold">Рецепт №{p.number}</div>
@@ -69,7 +69,7 @@ export default function PrescriptionsPage() {
               <StatusBadge status={p.status} label={p.status_display} />
             </div>
             <div className="mb-3 text-xs text-muted-foreground">
-              Виданий {formatDate(p.issued_at)} · дійсний до {formatDate(p.expires_at)}
+              Виданий {formatDate(p.issued_at)}, дійсний до {formatDate(p.expires_at)}
               {p.status === 'approved' && !p.is_valid && <span className="ml-2 font-semibold text-[#c4553f]">прострочений</span>}
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -89,7 +89,7 @@ export default function PrescriptionsPage() {
         ))}
       </div>
 
-      <form className="h-fit space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm" onSubmit={handleSubmit}>
+      <form className="h-fit space-y-4 rounded-2xl border border-border bg-card p-6" onSubmit={handleSubmit}>
         <div className="flex items-center gap-3">
           <span className="flex size-10 items-center justify-center rounded-xl bg-ice text-teal-dark">
             <FilePlus2 className="size-5" />

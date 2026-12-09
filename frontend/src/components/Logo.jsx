@@ -30,7 +30,7 @@ export default function Logo({ light = false }) {
       <LogoMark />
       <div className="leading-none">
         <div className={cn('text-xl font-extrabold tracking-tight', light ? 'text-white' : 'text-coal')}>Волошка</div>
-        <div className={cn('text-[11px] font-medium tracking-wide uppercase', light ? 'text-ice/70' : 'text-teal')}>
+        <div className={cn('text-xs font-medium', light ? 'text-ice/70' : 'text-teal')}>
           інтернет-аптека
         </div>
       </div>

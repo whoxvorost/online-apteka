@@ -55,7 +55,7 @@ function ProductForm({ product, categories, manufacturers, onSaved }) {
 
   return (
     <div className="space-y-4">
-      <form className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm" onSubmit={saveProduct}>
+      <form className="space-y-4 rounded-2xl border border-border bg-card p-6" onSubmit={saveProduct}>
         <h2 className="font-semibold">{product ? product.name : 'Новий товар'}</h2>
         <div className="space-y-1.5">
           <Label htmlFor="name">Назва</Label>
@@ -108,7 +108,7 @@ function ProductForm({ product, categories, manufacturers, onSaved }) {
       </form>
 
       {product && (
-        <div className="space-y-3 rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-6">
           <h2 className="flex items-center gap-2 font-semibold">
             <Warehouse className="size-4 text-teal-dark" /> Залишки по аптеках
             <InfoHint text="Коли кількість змінюється з 0, клієнти з підпискою отримують сповіщення" />
@@ -184,7 +184,7 @@ export default function AdminProductsPage() {
               type="button"
               onClick={() => setSelected(p)}
               className={cn(
-                'flex w-full items-center gap-4 rounded-2xl border bg-card p-3 text-left shadow-sm transition-colors hover:border-teal/50',
+                'flex w-full items-center gap-4 rounded-2xl border bg-card p-3 text-left transition-colors hover:border-teal/50',
                 selected?.id === p.id ? 'border-teal' : 'border-border',
                 !p.is_active && 'opacity-60',
               )}
@@ -193,7 +193,7 @@ export default function AdminProductsPage() {
               <div className="min-w-0 flex-1">
                 <div className="truncate font-semibold">{p.name}</div>
                 <div className="text-sm text-muted-foreground">
-                  {p.category_name} · {p.manufacturer_name}
+                  {p.category_name}, {p.manufacturer_name}
                 </div>
               </div>
               <div className="text-right text-sm">

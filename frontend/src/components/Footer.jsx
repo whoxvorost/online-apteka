@@ -12,7 +12,7 @@ export default function Footer() {
   }, [])
 
   return (
-    <footer className="bg-grid mt-16 bg-coal text-ice/75">
+    <footer className="mt-16 bg-coal text-ice/75">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-4">
         <div className="space-y-3 md:col-span-2">
           <Logo light />
@@ -32,7 +32,7 @@ export default function Footer() {
         </div>
         <div className="space-y-3 text-sm">
           <h3 className="mb-3 font-semibold text-white">Наші аптеки</h3>
-          <p className="flex gap-2"><MapPin className="size-4 shrink-0 text-teal" /> {cities.join(' · ')}</p>
+          <p className="flex gap-2"><MapPin className="size-4 shrink-0 text-teal" /> {new Intl.ListFormat('uk').format(cities)}</p>
           <p className="flex gap-2"><Clock className="size-4 shrink-0 text-teal" /> Щодня, є цілодобові</p>
           <p className="flex gap-2"><ShieldCheck className="size-4 shrink-0 text-teal" /> Рецепти перевіряє фармацевт</p>
         </div>

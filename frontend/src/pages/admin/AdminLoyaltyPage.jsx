@@ -59,7 +59,7 @@ export default function AdminLoyaltyPage() {
       <PageHeader icon={Gift} title="Програма лояльності" subtitle="Бонуси, знижки за категоріями клієнтів і доставка" />
       <form className="max-w-3xl space-y-4" onSubmit={handleSubmit}>
         {GROUPS.map(([title, fields]) => (
-          <section key={title} className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+          <section key={title} className="rounded-2xl border border-border bg-card p-6">
             <h2 className="mb-4 font-semibold">{title}</h2>
             <div className="grid gap-4 sm:grid-cols-3">
               {fields.map(([name, label]) => (

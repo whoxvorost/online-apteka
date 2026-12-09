@@ -62,7 +62,7 @@ export default function AdminPromotionsPage() {
           {promotions.map((p) => {
             const active = p.starts_at <= today && p.ends_at >= today
             return (
-              <div key={p.id} className={cn('flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm', p.ends_at < today && 'opacity-60')}>
+              <div key={p.id} className={cn('flex items-center gap-4 rounded-2xl border border-border bg-card p-4', p.ends_at < today && 'opacity-60')}>
                 <div
                   className={cn(
                     'flex size-14 shrink-0 items-center justify-center rounded-xl text-lg font-extrabold',
@@ -99,7 +99,7 @@ export default function AdminPromotionsPage() {
           })}
         </div>
 
-        <form className="h-fit space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm" onSubmit={handleSubmit}>
+        <form className="h-fit space-y-4 rounded-2xl border border-border bg-card p-6" onSubmit={handleSubmit}>
           <h2 className="font-semibold">Нова акція</h2>
           <div className="space-y-1.5">
             <Label htmlFor="title">Назва</Label>

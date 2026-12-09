@@ -79,7 +79,7 @@ export default function CartPage() {
                 key={item.id}
                 layout
                 exit={{ opacity: 0, x: -30 }}
-                className="flex items-center gap-4 rounded-2xl border border-border bg-card p-3 shadow-sm"
+                className="flex items-center gap-4 rounded-2xl border border-border bg-card p-3"
               >
                 <Link to={`/products/${item.product.id}`} className="w-24 shrink-0 overflow-hidden rounded-xl">
                   <ProductImage product={item.product} className="aspect-square p-1.5" />
@@ -118,13 +118,13 @@ export default function CartPage() {
             ))}
           </AnimatePresence>
         </div>
-        <aside className="h-fit rounded-2xl border border-border bg-card p-5 shadow-sm lg:sticky lg:top-36">
+        <aside className="h-fit rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-36">
           <div className="mb-1 flex items-baseline justify-between">
             <span className="text-muted-foreground">Разом</span>
             <span className="text-2xl font-extrabold">{formatPrice(cart.total)}</span>
           </div>
           <p className="mb-5 text-xs text-muted-foreground">Знижка за категорією, доставка та оплата бонусами розраховуються на наступному кроці.</p>
-          <Button size="lg" className="w-full shadow-lg shadow-teal/25" onClick={() => navigate('/checkout')}>
+          <Button size="lg" className="w-full" onClick={() => navigate('/checkout')}>
             Оформити замовлення <ArrowRight />
           </Button>
           <Button asChild variant="ghost" className="mt-2 w-full">

@@ -50,14 +50,14 @@ export default function RemindersPage() {
           />
         )}
         {items.map((item) => (
-          <div key={item.id} className={cn('flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm', !item.is_active && 'opacity-60')}>
+          <div key={item.id} className={cn('flex items-center gap-4 rounded-2xl border border-border bg-card p-4', !item.is_active && 'opacity-60')}>
             <span className="flex size-11 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
               <CalendarClock className="size-5" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="font-semibold">{item.product_name}</div>
               <div className="text-sm text-muted-foreground">
-                Кожні {item.interval_days} дн. · {item.is_active ? `наступне ${formatDate(item.next_reminder_date)}` : 'вимкнено'}
+                Кожні {item.interval_days} дн., {item.is_active ? `наступне ${formatDate(item.next_reminder_date)}` : 'вимкнено'}
               </div>
             </div>
             <Hint text={item.is_active ? 'Призупинити нагадування' : 'Увімкнути нагадування'}>
@@ -73,7 +73,7 @@ export default function RemindersPage() {
           </div>
         ))}
       </div>
-      <form className="h-fit space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm" onSubmit={handleSubmit}>
+      <form className="h-fit space-y-4 rounded-2xl border border-border bg-card p-6" onSubmit={handleSubmit}>
         <h2 className="font-semibold">Новий регулярний препарат</h2>
         <div className="space-y-1.5">
           <Label htmlFor="product">Препарат</Label>

@@ -1,5 +1,4 @@
 import { BadgePercent, FileText, HandHeart, Plus } from 'lucide-react'
-import { motion } from 'motion/react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -34,7 +33,7 @@ export function useAddToCart() {
 
 export function ProductImage({ product, className }) {
   return (
-    <div className={cn('relative flex items-center justify-center bg-gradient-to-br from-ice via-white to-ice/60 p-4', className)}>
+    <div className={cn('relative flex items-center justify-center bg-ice/40 p-4', className)}>
       {product.image ? <img src={product.image} alt={product.name} className="h-full w-full object-contain" /> : <ProductArt product={product} />}
     </div>
   )
@@ -85,22 +84,18 @@ export function StockLabel({ quantity }) {
   )
 }
 
-export default function ProductCard({ product, index = 0 }) {
+export default function ProductCard({ product }) {
   const { user } = useAuth()
   const addToCart = useAddToCart()
   const { color } = categoryMeta(product.category_name)
   const canBuy = (!user || user.role === 'client') && product.total_stock > 0
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: index * 0.04 }}
-      whileHover={{ y: -4 }}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-xl hover:shadow-teal/10"
+    <div
+      className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-teal/50"
     >
       <Link to={`/products/${product.id}`} className="relative">
-        <ProductImage product={product} className="aspect-[5/4] transition-transform duration-300 group-hover:scale-[1.03]" />
+        <ProductImage product={product} className="aspect-[5/4]" />
         {product.promo_percent > 0 && (
           <span className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-[#c4553f] px-2.5 py-1 text-xs font-bold text-white shadow">
             <BadgePercent className="size-3.5" /> −{product.promo_percent}%
@@ -124,13 +119,13 @@ export default function ProductCard({ product, index = 0 }) {
           </div>
           {canBuy && (
             <Hint text="Додати в кошик">
-              <Button size="icon" className="size-10 rounded-xl shadow-md shadow-teal/30" onClick={() => addToCart(product)} aria-label="Додати в кошик">
+              <Button size="icon" className="size-10 rounded-xl" onClick={() => addToCart(product)} aria-label="Додати в кошик">
                 <Plus className="size-5" />
               </Button>
             </Hint>
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 }

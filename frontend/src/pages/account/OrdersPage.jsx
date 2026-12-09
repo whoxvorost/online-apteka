@@ -44,7 +44,7 @@ export default function OrdersPage() {
   return (
     <div className="space-y-4">
       {location.state?.created && (
-        <div className="flex items-center gap-3 rounded-2xl bg-teal p-4 text-white shadow-lg shadow-teal/25">
+        <div className="flex items-center gap-3 rounded-2xl bg-teal p-4 text-white">
           <PartyPopper className="size-6" />
           Замовлення #{location.state.created} оформлено! Статус оновлюватиметься тут і в сповіщеннях.
         </div>

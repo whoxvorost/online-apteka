@@ -1,6 +1,6 @@
 import { Bell, LogIn, LogOut, Search, ShoppingBag, UserPlus, UserRound } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, NavLink, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,7 +12,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
-import api from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useShop } from '../context/ShopContext'
 import Hint from './Hint'
@@ -42,37 +41,6 @@ const LINKS = {
     ['/admin/loyalty', 'Лояльність'],
     ['/admin/stats', 'Статистика'],
   ],
-}
-
-const TIPS = [
-  'Бонуси нараховуються з кожного виконаного замовлення',
-  'Рецептурні препарати — після перевірки рецепта фармацевтом',
-  'Самовивіз з аптеки або доставка кур’єром',
-  'Немає в наявності? Підпишіться — ми повідомимо',
-  'Нагадаємо, коли час повторити регулярні ліки',
-]
-
-function TipsBar() {
-  const [promotions, setPromotions] = useState([])
-
-  useEffect(() => {
-    api.get('/promotions/active/').then(({ data }) => setPromotions(data))
-  }, [])
-
-  const items = [...promotions.map((p) => `${p.title}: −${p.discount_percent}%`), ...TIPS]
-
-  return (
-    <div className="overflow-hidden bg-coal py-2 text-xs text-ice/80">
-      <div className="animate-marquee flex w-max gap-12 whitespace-nowrap">
-        {[...items, ...items].map((text, i) => (
-          <span key={i} className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-teal" />
-            {text}
-          </span>
-        ))}
-      </div>
-    </div>
-  )
 }
 
 function CounterIcon({ to, hint, icon: Icon, count }) {
@@ -181,7 +149,6 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40">
-      <TipsBar />
       <div className="border-b border-border bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-18 max-w-7xl items-center gap-6 px-4">
           <Logo />
@@ -202,7 +169,7 @@ export default function Header() {
                     <LogIn /> Увійти
                   </Link>
                 </Button>
-                <Button asChild className="h-10 rounded-xl border-2 border-teal px-4 font-semibold shadow-md shadow-teal/25">
+                <Button asChild className="h-10 rounded-xl border-2 border-teal px-4 font-semibold">
                   <Link to="/register">
                     <UserPlus /> Реєстрація
                   </Link>

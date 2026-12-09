@@ -69,13 +69,13 @@ export default function LoginPage() {
           />
         </div>
         {error && <div className="rounded-xl bg-destructive/10 px-4 py-2.5 text-sm text-destructive">{error}</div>}
-        <Button size="lg" className="w-full shadow-lg shadow-teal/25" disabled={loading}>
+        <Button size="lg" className="w-full" disabled={loading}>
           <LogIn /> Увійти
         </Button>
       </form>
 
       <div className="mt-6 rounded-2xl border border-dashed border-teal/40 bg-ice/40 p-4">
-        <div className="mb-2 text-xs font-semibold tracking-wide text-teal-dark uppercase">Демо-акаунти</div>
+        <div className="mb-2 text-sm font-semibold text-teal-dark">Демо-акаунти</div>
         <div className="flex flex-wrap gap-2">
           {DEMO.map(([username, password, label]) => (
             <Hint key={username} text={`Логін ${username} — натисніть, щоб підставити`}>

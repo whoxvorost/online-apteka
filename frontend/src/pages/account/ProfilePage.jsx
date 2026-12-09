@@ -1,5 +1,4 @@
 import { Gift, Percent, Save, Truck, Wallet } from 'lucide-react'
-import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -40,17 +39,13 @@ function LoyaltyCard({ loyalty, name }) {
   ]
   return (
     <div className="space-y-4">
-      <motion.div
-        initial={{ opacity: 0, rotateX: 20, y: 10 }}
-        animate={{ opacity: 1, rotateX: 0, y: 0 }}
-        className={cn('relative aspect-[1.6] overflow-hidden rounded-3xl bg-gradient-to-br p-6 text-white shadow-xl', CARD_STYLES[loyalty.category])}
+      <div
+        className={cn('relative aspect-[1.6] overflow-hidden rounded-2xl bg-gradient-to-br p-6 text-white', CARD_STYLES[loyalty.category])}
       >
-        <div className="absolute -top-16 -right-16 size-52 rounded-full bg-white/10" />
-        <div className="absolute -bottom-20 -left-10 size-52 rounded-full bg-white/5" />
         <div className="relative flex h-full flex-col justify-between">
           <div className="flex items-start justify-between">
             <div>
-              <div className="text-xs tracking-widest text-white/70 uppercase">Бонусна картка</div>
+              <div className="text-sm text-white/80">Бонусна картка</div>
               <div className="text-lg font-bold">{loyalty.category_display}</div>
             </div>
             <LogoMark className="size-10" />
@@ -61,7 +56,7 @@ function LoyaltyCard({ loyalty, name }) {
           </div>
           <div className="text-sm font-medium tracking-wide">{name}</div>
         </div>
-      </motion.div>
+      </div>
       <ul className="space-y-2 rounded-2xl border border-border bg-card p-4 text-sm">
         {perks.map(([Icon, text]) => (
           <li key={text} className="flex items-center gap-3">
@@ -121,7 +116,7 @@ export default function ProfilePage() {
         )}
       </div>
 
-      <form className="h-fit rounded-2xl border border-border bg-card p-6 shadow-sm" onSubmit={handleSubmit}>
+      <form className="h-fit rounded-2xl border border-border bg-card p-6" onSubmit={handleSubmit}>
         <h2 className="mb-1 text-lg font-semibold">Особисті дані</h2>
         <p className="mb-5 text-sm text-muted-foreground">Місто та адресу підставимо під час оформлення замовлення.</p>
         <div className="grid gap-4 sm:grid-cols-2">

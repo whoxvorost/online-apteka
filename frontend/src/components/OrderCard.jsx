@@ -22,7 +22,7 @@ function Progress({ order }) {
 
 export default function OrderCard({ order, title, children }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/40 px-5 py-3">
         <div className="flex flex-wrap items-center gap-x-3">
           <span className="font-bold">Замовлення #{order.id}</span>

@@ -1,5 +1,4 @@
-import { ChevronLeft, ChevronRight, Gift, PackageSearch, RotateCcw, ShieldCheck, SlidersHorizontal, Truck, X } from 'lucide-react'
-import { motion } from 'motion/react'
+import { ChevronLeft, ChevronRight, MapPin, PackageSearch, RotateCcw, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
@@ -17,73 +16,34 @@ import ProductCard from '../components/ProductCard'
 
 const FILTER_KEYS = ['search', 'category', 'manufacturer', 'min_price', 'max_price', 'is_prescription', 'in_stock', 'city', 'ordering']
 
-const FEATURES = [
-  [Truck, 'Доставка або самовивіз', "Кур'єр привезе додому, або заберіть в аптеці"],
-  [Gift, 'Бонуси з кожної покупки', 'Оплачуйте ними частину наступних замовлень'],
-  [ShieldCheck, 'Перевірка рецептів', 'Фармацевт підтвердить рецепт онлайн'],
-]
-
 function Hero({ promotions, cities }) {
   return (
-    <section className="bg-grid relative mb-8 overflow-hidden rounded-3xl bg-coal p-8 text-white md:p-10">
-      <div className="absolute -top-24 -right-24 size-72 rounded-full bg-teal/40 blur-3xl" />
-      <div className="relative grid gap-8 lg:grid-cols-[1.3fr_1fr]">
-        <div>
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-3 inline-flex rounded-full border border-ice/20 px-3 py-1 text-xs font-medium text-ice/80"
-          >
-            Аптеки: {cities.join(' · ')}
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-4xl leading-tight font-extrabold tracking-tight md:text-5xl"
-          >
-            Ліки поруч — <span className="text-[#8fc1cd]">у кілька кліків</span>
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="mt-4 max-w-lg text-ice/70"
-          >
-            Знайдіть препарат, перевірте наявність у найближчій аптеці та оформіть замовлення з доставкою чи самовивозом.
-          </motion.p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            {FEATURES.map(([Icon, title, text], i) => (
-              <motion.div key={title} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.1 }}>
-                <div className="mb-2 flex size-10 items-center justify-center rounded-xl bg-teal/25 text-[#8fc1cd]">
-                  <Icon className="size-5" />
-                </div>
-                <div className="text-sm font-semibold">{title}</div>
-                <div className="text-xs text-ice/60">{text}</div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-col justify-center gap-3">
-          {promotions.map((promo, i) => (
-            <motion.div
-              key={promo.id}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3 + i * 0.12 }}
-              className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur"
-            >
-              <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-teal text-lg font-extrabold">
-                −{promo.discount_percent}%
-              </div>
-              <div>
-                <div className="font-semibold">{promo.title}</div>
-                <div className="text-xs text-ice/60">{promo.description}</div>
-              </div>
-            </motion.div>
+    <section className="mb-8 grid gap-8 border-b border-border pb-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+      <div>
+        <h1 className="max-w-2xl text-4xl leading-[1.1] font-extrabold tracking-tight text-coal md:text-5xl">Ліки поруч у кілька кліків</h1>
+        <p className="mt-4 max-w-lg text-lg text-muted-foreground">
+          Знайдіть препарат, перевірте наявність у найближчій аптеці та оберіть доставку або самовивіз.
+        </p>
+        {cities.length > 0 && (
+          <p className="mt-6 flex items-center gap-2 text-sm text-teal-dark">
+            <MapPin className="size-4" /> Аптеки у містах {new Intl.ListFormat('uk').format(cities)}
+          </p>
+        )}
+      </div>
+      {promotions.length > 0 && (
+        <div className="space-y-2">
+          <h2 className="text-sm font-semibold text-coal">Діють зараз</h2>
+          {promotions.map((promo) => (
+            <div key={promo.id} className="flex items-baseline gap-4 rounded-lg bg-ice/60 px-4 py-3">
+              <span className="w-16 shrink-0 text-2xl font-extrabold text-teal-dark tabular-nums">−{promo.discount_percent}%</span>
+              <span>
+                <span className="block font-semibold">{promo.title}</span>
+                <span className="text-sm text-muted-foreground">{promo.description}</span>
+              </span>
+            </div>
           ))}
         </div>
-      </div>
+      )}
     </section>
   )
 }
@@ -91,7 +51,7 @@ function Hero({ promotions, cities }) {
 function Field({ label, hint, children }) {
   return (
     <div className="space-y-1.5">
-      <Label className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      <Label className="flex items-center gap-1.5 text-sm font-medium text-coal">
         {label} {hint && <InfoHint text={hint} />}
       </Label>
       {children}
@@ -174,7 +134,7 @@ export default function CatalogPage() {
               onClick={() => setFilter('category', active ? '' : c.id)}
               className={cn(
                 'flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-all',
-                active ? 'border-transparent text-white shadow-md' : 'border-border bg-card hover:-translate-y-0.5 hover:shadow-sm',
+                active ? 'border-transparent text-white' : 'border-border bg-card hover:border-teal/50',
               )}
               style={active ? { background: color } : undefined}
             >
@@ -191,7 +151,7 @@ export default function CatalogPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-        <aside className="h-fit space-y-5 rounded-2xl border border-border bg-card p-5 shadow-sm lg:sticky lg:top-36">
+        <aside className="h-fit space-y-5 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-36">
           <div className="flex items-center gap-2 font-semibold">
             <SlidersHorizontal className="size-4 text-teal" /> Фільтри
           </div>
@@ -239,7 +199,7 @@ export default function CatalogPage() {
                   onClick={() => setFilter('is_prescription', value)}
                   className={cn(
                     'rounded-lg py-1.5 text-xs font-semibold transition-colors',
-                    (params.get('is_prescription') || '') === value ? 'bg-white text-teal-dark shadow-sm' : 'text-muted-foreground',
+                    (params.get('is_prescription') || '') === value ? 'bg-white text-teal-dark' : 'text-muted-foreground',
                   )}
                 >
                   {label}
@@ -304,7 +264,7 @@ export default function CatalogPage() {
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {products.map((product, i) => (
-                <ProductCard key={product.id} product={product} index={i} />
+                <ProductCard key={product.id} product={product} />
               ))}
             </div>
           )}

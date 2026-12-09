@@ -1,5 +1,4 @@
 import { Bell, CheckCheck, Clock, FileText, Gift, Package, PackageCheck, Tag } from 'lucide-react'
-import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -54,14 +53,11 @@ export default function NotificationsPage() {
         <EmptyState icon={Bell} title="Сповіщень немає" description="Тут з'являться статуси замовлень, бонуси, акції та нагадування." />
       )}
       <div className="space-y-2">
-        {items.map((item, i) => {
+        {items.map((item) => {
           const [Icon, style] = KINDS[item.kind] || KINDS.order
           return (
-            <motion.button
+            <button
               key={item.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.03 }}
               onClick={() => markRead(item)}
               className={cn(
                 'flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition-colors',
@@ -79,7 +75,7 @@ export default function NotificationsPage() {
                 <span className="block text-sm text-muted-foreground">{item.message}</span>
               </span>
               {!item.is_read && <span className="mt-2 size-2.5 shrink-0 rounded-full bg-teal" />}
-            </motion.button>
+            </button>
           )
         })}
       </div>

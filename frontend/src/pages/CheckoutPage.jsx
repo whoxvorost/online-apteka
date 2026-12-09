@@ -28,7 +28,7 @@ const PAYMENT = [
 
 function Section({ number, title, hint, children }) {
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+    <section className="rounded-2xl border border-border bg-card p-5">
       <h2 className="mb-4 flex items-center gap-3 font-semibold">
         <span className="flex size-7 items-center justify-center rounded-full bg-teal text-xs font-bold text-white">{number}</span>
         {title}
@@ -46,7 +46,7 @@ function ChoiceCard({ active, onClick, icon: Icon, title, text, children }) {
       onClick={onClick}
       className={cn(
         'flex w-full items-start gap-3 rounded-xl border-2 p-4 text-left transition-all',
-        active ? 'border-teal bg-ice/50 shadow-sm' : 'border-border hover:border-teal/40',
+        active ? 'border-teal bg-ice/50' : 'border-border hover:border-teal/40',
       )}
     >
       {Icon && (
@@ -248,7 +248,7 @@ export default function CheckoutPage() {
           </Section>
         </div>
 
-        <aside className="h-fit space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm lg:sticky lg:top-36">
+        <aside className="h-fit space-y-4 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-36">
           <h2 className="font-semibold">Ваше замовлення</h2>
           <ul className="space-y-2 text-sm">
             {cart.items.map((item) => (
@@ -280,7 +280,7 @@ export default function CheckoutPage() {
               <AlertTriangle className="mt-0.5 size-4 shrink-0" /> {preview.error}
             </div>
           )}
-          <Button size="lg" className="w-full shadow-lg shadow-teal/25" disabled={submitting || !ready || Boolean(preview.error)}>
+          <Button size="lg" className="w-full" disabled={submitting || !ready || Boolean(preview.error)}>
             {form.payment_method === 'online' ? 'Оплатити' : 'Підтвердити замовлення'}
           </Button>
         </aside>

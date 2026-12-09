@@ -30,7 +30,7 @@ function Bars({ rows, value, label, format = (v) => v }) {
               initial={{ width: 0 }}
               animate={{ width: `${(value(row) / max) * 100}%` }}
               transition={{ duration: 0.6, delay: i * 0.05 }}
-              className="h-full rounded-full bg-gradient-to-r from-teal to-teal-dark"
+              className="h-full rounded-full bg-teal"
             />
           </div>
         </div>
@@ -41,7 +41,7 @@ function Bars({ rows, value, label, format = (v) => v }) {
 
 function Panel({ title, children }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+    <div className="rounded-2xl border border-border bg-card p-5">
       <h2 className="mb-4 font-semibold">{title}</h2>
       {children}
     </div>
@@ -68,22 +68,19 @@ export default function AdminStatsPage() {
       <PageHeader icon={BarChart3} title="Статистика" subtitle="За останні 30 днів, без скасованих замовлень" />
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         {tiles.map(([Icon, label, value], i) => (
-          <motion.div
+          <div
             key={label}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.08 }}
-            className={`rounded-2xl p-5 shadow-sm ${i === 1 ? 'bg-coal text-white' : 'border border-border bg-card'}`}
+            className={`rounded-xl p-5 ${i === 1 ? 'bg-coal text-white' : 'border border-border bg-card'}`}
           >
             <Icon className={`mb-3 size-6 ${i === 1 ? 'text-[#8fc1cd]' : 'text-teal'}`} />
             <div className={`text-sm ${i === 1 ? 'text-ice/70' : 'text-muted-foreground'}`}>{label}</div>
             <div className="text-3xl font-extrabold tracking-tight">{value}</div>
-          </motion.div>
+          </div>
         ))}
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Виручка по днях">
-          <Bars rows={stats.by_day} value={(row) => Number(row.revenue)} label={(row) => `${formatDate(row.day)} · ${row.orders} зам.`} format={formatPrice} />
+          <Bars rows={stats.by_day} value={(row) => Number(row.revenue)} label={(row) => `${formatDate(row.day)}, ${row.orders} зам.`} format={formatPrice} />
         </Panel>
         <Panel title="Топ-5 товарів, шт.">
           <Bars rows={stats.top_products} value={(row) => row.quantity} label={(row) => row.name} />

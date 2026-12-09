@@ -1,5 +1,4 @@
 import { ArrowLeft, BellRing, Building2, Clock, FileText, MapPin, Minus, Plus, ShoppingBag } from 'lucide-react'
-import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -59,11 +58,11 @@ export default function ProductPage() {
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="overflow-hidden rounded-3xl border border-border shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-border">
           <ProductImage product={product} className="aspect-square p-10" />
-        </motion.div>
+        </div>
 
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
           <span className="w-fit rounded-full px-3 py-1 text-xs font-semibold" style={{ background: `${color}1f`, color }}>
             {product.category_name}
           </span>
@@ -74,7 +73,7 @@ export default function ProductPage() {
           <ProductBadges product={product} />
           <p className="text-muted-foreground">{product.description}</p>
 
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <div className="rounded-2xl border border-border bg-card p-5">
             <div className="mb-4 flex items-end justify-between">
               <div>
                 <PriceTag product={product} large />
@@ -96,7 +95,7 @@ export default function ProductPage() {
                     <Plus />
                   </Button>
                 </div>
-                <Button size="lg" className="flex-1 shadow-lg shadow-teal/25" onClick={() => addToCart(product, quantity)}>
+                <Button size="lg" className="flex-1" onClick={() => addToCart(product, quantity)}>
                   <ShoppingBag /> Додати в кошик
                 </Button>
               </div>
@@ -120,7 +119,7 @@ export default function ProductPage() {
               </div>
             )}
           </div>
-        </motion.div>
+        </div>
       </div>
 
       <section className="mt-10">
@@ -139,7 +138,7 @@ export default function ProductPage() {
           {product.availability.map(({ pharmacy, quantity: count }) => (
             <div
               key={pharmacy.id}
-              className={cn('rounded-2xl border bg-card p-4 transition-shadow hover:shadow-md', count > 0 ? 'border-border' : 'border-dashed bg-muted/30')}
+              className={cn('rounded-xl border bg-card p-4', count > 0 ? 'border-border' : 'border-dashed bg-muted/30')}
             >
               <div className="mb-2 flex items-center justify-between">
                 <span className="font-semibold">{pharmacy.name}</span>
